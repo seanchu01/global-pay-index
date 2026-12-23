@@ -17,7 +17,7 @@ surplus m = 12 × (after-tax pay × 1,800 ÷ hours worked − living cost) ÷ li
 score     = 10m ÷ (|m| + 12)
 ```
 
-Living costs cover rent, food, transport, utilities, communications and out-of-pocket medical spending. The main score assumes a single person renting a one-bedroom flat. Two other versions use a household average and count forced pension contributions as income.
+Living costs cover rent, food, transport, utilities, communications and out-of-pocket medical spending. The main score assumes a single person renting a one-bedroom flat. Three other versions assume a room in a shared home (rents mostly from private platforms, none confirmed yet), use a household average, and count forced pension contributions as income.
 
 ## How far to trust it
 

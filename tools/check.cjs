@@ -15,10 +15,10 @@ if(process.argv.includes('--build'))process.exit(bad?1:0);
 const now=read();files.forEach((f,i)=>ok(f+' 是最新的',before[i]==now[i],'內容跟重跑結果不同，請提交重新產生的檔案'));
 globalThis.window=globalThis;for(const f of['tax','score','data','i18n-en'])require(at('web',f+'.js'));
 const D=INDEX_DATA,E=INDEX_EN,L=fs.readFileSync(at('model/results.csv'),'utf8').replace(/^\ufeff/,'').trim().split(/\r?\n/),h=L[0].split(',');
-const col=['舒適分數含工時(主分數)','家庭平均 含工時','退休金當收入 含工時'].map(k=>h.indexOf(k));let worst=0;
+const col=['舒適分數含工時(主分數)','家庭平均 含工時','退休金當收入 含工時','分租房間 含工時'].map(k=>h.indexOf(k));let worst=0;
 ok('列數相同',L.length-1==D.rows.length);
-L.slice(1).forEach((l,i)=>{const v=l.split(','),r=D.rows[i],c=D.cities[r[0]];if(c.name!=v[0]||D.occ[r[1]]!=v[2])worst=9;['s','f','p'].forEach((k,j)=>worst=Math.max(worst,Math.abs(scoreOf(c,r,k).s-v[col[j]])))});
+L.slice(1).forEach((l,i)=>{const v=l.split(','),r=D.rows[i],c=D.cities[r[0]];if(c.name!=v[0]||D.occ[r[1]]!=v[2])worst=9;['s','f','p','r'].forEach((k,j)=>worst=Math.max(worst,Math.abs(scoreOf(c,r,k).s-v[col[j]])))});
 ok(`網頁算出的分數跟模型一致（最大差 ${worst.toFixed(4)}）`,worst<.016);
-const miss=[];for(const c of D.cities){if(!E.city[c.name])miss.push(c.name);if(!E.country[c.cc])miss.push(c.cc);if(!E.src[c.name])miss.push(c.name+' 來源');if(!c.ok&&!E.why[c.name])miss.push(c.name+' 待查證原因');if(c.ok&&!c.okF&&!E.whyF[c.name])miss.push(c.name+' 家庭版待查證原因');for(const b of c.bias||[])if(!E.bias[b])miss.push(b)}
+const miss=[];for(const c of D.cities){if(!E.city[c.name])miss.push(c.name);if(!E.country[c.cc])miss.push(c.cc);if(!E.src[c.name])miss.push(c.name+' 來源');if(!c.ok&&!E.why[c.name])miss.push(c.name+' 待查證原因');if(c.ok&&!c.okF&&!E.whyF[c.name])miss.push(c.name+' 家庭版待查證原因');if(!E.srcR[c.name])miss.push(c.name+' 分租房間來源');for(const b of[...c.bias||[],...c.biasR||[]])if(!E.bias[b])miss.push(b)}
 for(const o of D.occ)if(!E.occ[o])miss.push(o);
 ok('英文翻譯齊全',!miss.length,miss.join('、'));process.exit(bad?1:0);

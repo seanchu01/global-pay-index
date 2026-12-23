@@ -18,7 +18,7 @@ English speakers: open an issue with one of the forms and we can take it from th
 
 以已經有稅制的國家為例：
 
-1. `model/model.py`：`CITIES` 加上城市層（匯率、房租、飲食、外食、交通水電通訊），`CITY_ORDER` 加上順序，再照同國其他城市補戶量、一房房租、醫療自付和 `CITY_STATUS`。
+1. `model/model.py`：`CITIES` 加上城市層（匯率、房租、飲食、外食、交通水電通訊），`CITY_ORDER` 加上順序，再照同國其他城市補戶量、一房房租、醫療自付和 `CITY_STATUS`。分租一個房間的月租加在 `ROOM`，沒有資料就填 `None`，會沿用一房月租。
 2. 同一檔案，用 `add(...)` 加上每個職業的薪資、週工時、休假天數、稅制規則、來源和狀態。
 3. `tools/places.json`：加上經緯度、地圖分區、標籤方向（`t` 上、`b` 下、`l` 左、`r` 右、`bl` 左下、`br` 右下），已知偏誤沒有就填 `null`。
 4. `web/i18n-en.js`：補城市名和來源的英文，待查證的城市還要在 `why` 補原因。
