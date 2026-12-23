@@ -1,0 +1,39 @@
+name: 新增城市或國家 Add a city or country
+description: 提供一個新城市的數字和官方來源 Share figures and official sources for a new city
+title: "[新城市 New city] "
+labels: [data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        不用全部填完，有多少填多少。請附官方來源網址，不要放個人薪資資料。
+        Partial answers are fine. Please link official sources, and do not share anyone's personal pay data.
+  - type: input
+    id: city
+    attributes: {label: "城市、國家與貨幣 City, country and currency"}
+    validations: {required: true}
+  - type: textarea
+    id: pay
+    attributes:
+      label: 職業薪資 Pay by job
+      description: 稅前年薪、中位數或平均數、含不含獎金、資料年份、網址 Gross yearly pay, median or mean, bonuses included or not, year, link
+      placeholder: "護理師 Nurse: 40,000, median, bonuses included, 2025, https://..."
+    validations: {required: true}
+  - type: textarea
+    id: rent
+    attributes:
+      label: 一房月租 One-bedroom rent
+      description: 新租約還是全部租約、含不含水電、網址 New leases or all leases, utilities included or not, link
+  - type: textarea
+    id: living
+    attributes:
+      label: 每月生活費 Monthly living costs
+      description: 飲食、外食、交通、水電、通訊、醫療自付，以及調查的平均戶量 Food, eating out, transport, utilities, communications, medical, and the survey's average household size
+  - type: textarea
+    id: hours
+    attributes: {label: "每週工時與每年休假天數 Weekly hours and yearly days off"}
+  - type: textarea
+    id: tax
+    attributes:
+      label: 稅和強制扣款 Tax and mandatory deductions
+      description: 新國家才需要，附官方稅率表網址 Only for a new country, with a link to the official rates

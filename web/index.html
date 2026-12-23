@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>跨國薪資生活指數</title>
+<meta name="claude:search" content="跨國薪資與工作地生活費的互動比較原型，有中文和英文兩版。選職業、年資和計分版本，用分區地圖、排名、收入對成本圖或城市職業總覽比較 22 個城市，再點城市跟現居地逐項對照，並調整房租試算分數。Bilingual pay and living cost index. 黃色標題區，紅藍兩色表示入不敷出與有結餘。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mut:light-dark(#5f5f5f,#a8a8a8);--line:light-dark(#dcdcdc,#3a3a3a);--top:light-dark(#ffd02e,#4a3a00);--topink:light-dark(#191919,#fff3c4);
+--land:light-dark(#ececec,#262626);--on:light-dark(#d3d3d3,#393939);--panel:light-dark(#f6f6f6,#212121);
+--n2:light-dark(#c93232,#f08585);--n2t:light-dark(#fff,#191919);--n1:light-dark(#f3b5b2,#7c3030);--n1t:light-dark(#191919,#fff);
+--p1:light-dark(#cce3fd,#1d4470);--p1t:light-dark(#191919,#fff);--p2:light-dark(#6aabf1,#338ced);--p2t:#191919;--p3:light-dark(#1757ac,#a9cff9);--p3t:light-dark(#fff,#191919)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3vw,40px) max(16px,calc((100vw - 1240px)/2))}
+header{background:var(--top);color:var(--topink)}
+h1{margin:0;font-size:clamp(28px,4.2vw,46px);line-height:1.35;font-weight:900}
+h1 select{font:inherit;color:inherit;background:transparent;border:0;border-bottom:4px solid currentColor;border-radius:0;padding:0 2px;max-width:100%;cursor:pointer;height:1.4em}
+h1 option{font-size:16px;font-weight:400;color:#191919;background:#fff}
+#ans{margin:14px 0 0;font-size:18px;max-width:62em}
+h2{font-size:24px;line-height:1.3;margin:0 0 8px;font-weight:900}h3{font-size:17px;margin:0 0 4px;font-weight:700}
+p{margin:0 0 10px;max-width:44em}.mut{color:var(--mut);font-size:14px}
+button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--p2);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;margin-bottom:18px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:0 15px;min-height:44px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.pick{display:inline-flex;align-items:center;gap:8px}.pick select{min-height:44px;border:1px solid var(--ink);border-radius:6px;background:var(--bg);padding:0 8px;font-size:16px}
+main{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:36px;align-items:start}main.wide{grid-template-columns:minmax(0,1fr)}
+#key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:14px 0 0;padding:0;list-style:none}#key i{display:inline-block;width:18px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.map{position:relative;background:var(--panel);aspect-ratio:4/3;overflow:hidden;border-radius:6px}.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map b{position:absolute;left:12px;bottom:8px;font-size:14px;color:var(--mut);font-weight:500}
+.dot{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--panel)}
+.pin{position:absolute;border:0;border-radius:5px;padding:0 7px;height:27px;font-size:13px;line-height:27px;white-space:nowrap;cursor:pointer;box-shadow:0 0 0 2px var(--panel)}.pin::after{content:"";position:absolute;inset:-5px 0}
+.pin.sel,.cell.sel{box-shadow:0 0 0 3px var(--ink);z-index:3}.pin:hover{z-index:4}.pin strong{margin-left:5px}
+.rk{display:grid;grid-template-columns:11em minmax(0,1fr) 8.4em;gap:10px;align-items:center;width:100%;border:0;background:transparent;text-align:left;padding:0 6px;min-height:32px;cursor:pointer;border-radius:4px}
+.rk:hover{background:var(--panel)}.rk.sel{background:var(--panel);font-weight:700}.rk .t{position:relative;height:16px}.rk .t i{position:absolute;top:0;height:16px;border-radius:0 4px 4px 0}.rk .t i.neg{border-radius:4px 0 0 4px}.rk .t::after{content:"";position:absolute;top:-8px;bottom:-8px;left:var(--z);width:1px;background:var(--ink)}
+.rk em{font-style:normal;font-size:13px;font-weight:700;margin-left:6px;padding:1px 6px;border-radius:4px;background:var(--top);color:var(--topink);white-space:nowrap}.rk sup{line-height:0;display:none}.rk small{color:var(--mut);font-weight:400;margin-left:6px}
+#sc{width:100%;height:560px;display:block;overflow:visible}#sc text{font-size:13px;fill:var(--ink)}#sc .m{fill:var(--mut)}#sc g[role=button]{cursor:pointer}
+.scroll{overflow-x:auto}#mx{border-collapse:separate;border-spacing:2px;font-size:13px}#mx th{font-weight:500;text-align:left;white-space:nowrap;padding:0 6px 0 0}#mx thead th{writing-mode:vertical-rl;padding:4px 0;height:7em;vertical-align:bottom;text-align:right;margin:auto}#mx thead th:first-child{writing-mode:initial}
+.cell{border:0;border-radius:3px;width:100%;min-width:41px;height:32px;padding:0;cursor:pointer;font-size:13px;font-variant-numeric:tabular-nums}
+aside{border-top:4px solid var(--ink);padding-top:14px}main:not(.wide) aside{position:sticky;top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 14px}.two div{line-height:1.25}.two strong{display:block;font-size:42px;font-weight:900;line-height:1.1}
+.cmp{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:2px 10px;font-size:14px;margin-bottom:9px}.cmp>span{grid-row:span 2;line-height:1.3}.cmp div{display:flex;align-items:center;gap:6px;height:17px;white-space:nowrap}.cmp i{height:11px;border-radius:0 3px 3px 0;background:var(--ink);flex:none}.cmp div:nth-of-type(1) i{background:var(--mut);opacity:.55}
+label.r{display:block;margin:16px 0 0;font-weight:700}input[type=range]{width:100%;height:44px;accent-color:var(--p2);margin:0}
+.warn{border-left:0;background:var(--panel);padding:10px 12px;border-radius:6px;font-size:14px;margin-top:12px}
+.btn{min-height:44px;border:1px solid var(--ink);border-radius:6px;background:transparent;padding:0 14px;cursor:pointer}
+.soft{background:var(--panel)}.def{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 36px}.def strong{font-size:30px;font-weight:900;display:block;line-height:1.3}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.45;padding:7px 10px;border-radius:5px;z-index:9;display:none;max-width:260px}
+[hidden]{display:none!important}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}main:not(.wide) aside{position:static}}
+@media(max-width:600px){.maps,.def{grid-template-columns:minmax(0,1fr)}.rk{grid-template-columns:5.6em minmax(0,1fr) 5.2em;gap:6px}.rk small{display:none}.rk sup{display:inline}.rk em{display:block;width:max-content;margin:0 0 3px}#sc{height:460px}}
+.lang{float:right;border-color:var(--topink);margin:0 0 12px 16px}.lang button[aria-pressed=true]{background:var(--topink);color:var(--top)}:root:lang(en) .cmp{grid-template-columns:7.6em minmax(0,1fr)}:root:lang(en) #mx thead th:not(:first-child){transform:rotate(180deg);text-align:left}
+@media(max-width:600px){.lang{float:none;display:flex;width:max-content;margin:0 0 14px}:root:lang(en) .rk{grid-template-columns:7.6em minmax(0,1fr) 3em}}
+:root:lang(en) body{font-family:"Noto Sans","Segoe UI","Noto Sans TC",sans-serif}.pick span{flex:none}@media(max-width:600px){:root:lang(en) #view button{padding:0 9px;font-size:15px}}
+@media(min-width:601px){.v-rank #star{display:none}}
+.pay{padding:12px 16px;background:var(--panel);border-radius:6px;gap:8px 16px}.pay p{flex-basis:100%;max-width:none;margin:0}.money{display:inline-flex;align-items:center;border:1px solid var(--ink);border-radius:6px;background:var(--bg);overflow:hidden}.money b{padding:0 0 0 10px;font-weight:500}.money input{border:0;background:transparent;height:42px;width:9.5em;padding:0 10px;font-size:16px;font-variant-numeric:tabular-nums}.money:focus-within{outline:3px solid var(--p2);outline-offset:2px}.money input:focus-visible{outline:0}.fld{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.chk{min-height:44px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--p2);margin:0}.money.short input{width:7.5em}#bulk{flex-basis:100%}#bulk summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:700}#bt{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:4px 32px}.bl{display:grid;grid-template-columns:6.6em 2.8em minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;font-size:14px}.bl input{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 8px;font-size:16px;font-variant-numeric:tabular-nums}.bh{grid-column:1/-1;color:var(--mut);font-size:14px}
+@media(max-width:600px){#bt{grid-template-columns:minmax(0,1fr)}.bl{grid-template-columns:5.6em 2.6em minmax(0,1.2fr) minmax(0,1fr)}}
+#ctl{margin:0 0 16px}#ctl .money{margin-top:4px}
+</style>
+</head><body>
+<header class="band"><div class="lang seg" id="lang" role="group" aria-label="語言 Language"><button data-g="zh" lang="zh-Hant">中文</button><button data-g="en" lang="en">English</button></div><h1><select id="occ" aria-label="職業 Job"></select><span data-i="h1a">，年資 </span><select id="yr" aria-label="年資 Experience"><option value="3" data-i="y3">3 年</option><option value="5" data-i="y5" selected>5 年</option><option value="10" data-i="y10">10 年</option></select><span data-i="h1b">，</span><br><span data-i="h1c">在哪個城市存得下錢？</span></h1><p id="ans" aria-live="polite"></p></header>
+
+<section class="band">
+<div class="bar"><div class="seg" id="view" role="group" aria-label="呈現方式"></div>
+<label class="pick"><span data-i="ver">計分版本</span> <select id="ver"><option value="s" data-i="vs">單身，自己租一房</option><option value="f" data-i="vf">家庭平均，房租分攤</option><option value="p" data-i="vp">單身，強制退休金算收入</option></select></label>
+<label class="pick"><span data-i="home">我現在住</span> <select id="home"></select></label></div>
+<div class="bar pay"><span class="fld"><label for="pay"><span data-i="payl">我的稅前年薪，含獎金</span></label><span class="money"><b id="paycur"></b><input id="pay" inputmode="numeric" autocomplete="off"></span></span>
+<span class="fld"><label for="myrent"><span data-i="rentl">我的月租</span></label><span class="money short"><b id="rentcur"></b><input id="myrent" inputmode="numeric" autocomplete="off"></span></span>
+<label class="pick chk"><input type="checkbox" id="spread" checked> <span data-i="spreadl">其他城市的薪資按同樣比例調整</span></label><button class="btn" id="clear" hidden></button><p id="paymsg" class="mut" aria-live="polite"></p><details id="bulk"><summary data-i="bulk">一次填多個城市</summary><div id="bt"></div></details></div>
+<main id="main"><div>
+<div id="v-rank"></div><div id="v-map" class="maps" hidden></div>
+<div id="v-why" hidden><svg id="sc" role="group" aria-label="稅後收入與生活成本散布圖"></svg><p class="mut" data-i="whynote">越往上收入越高，越往右生活越貴。落在哪個角度就是幾分，所以高薪城市也可能分數很低。收入已按一年 1,800 小時校正，單位是新臺幣萬元。</p></div>
+<div id="v-all" class="scroll" hidden><table id="mx"></table></div>
+<ul id="key"></ul></div>
+<aside id="side"><div id="o1"></div><div id="ctl"></div><div id="o2"></div></aside></main></section>
+
+<section class="band soft"><h2 data-i="dh">分數怎麼讀</h2><div class="def">
+<div data-i="d0"><strong>0 分</strong>收入剛好付完一年的工作地生活費。負分表示入不敷出。</div>
+<div data-i="d5"><strong>5 分</strong>每年多存 12 個月的工作地生活費，收入約是生活費的兩倍。</div>
+<div data-i="d10"><strong>±10 分</strong>理論上的兩端。越靠近兩端，同樣多存一個月，分數動得越少。</div></div>
+<p style="margin-top:16px" data-i="df">結餘比 m＝12 ×（稅後年收 × 1,800 ÷ 年工時 − 工作地年生活費）÷ 工作地年生活費；分數＝10m ÷（|m| ＋ 12）。</p>
+<p class="mut" data-i="dn">數據為 2026-12-23 版計算模型，{n} 筆中有 {k} 筆已確認。「已確認」指算分用到的每個數字，都從官方原檔或官方表格讀出並核對過。「待查證」指其中有非官方來源、自行假設的數字，或用其他城市換算的數字。兩者說的是資料來源，不是準確度：已確認的城市也可能因為統計範圍不同而標「可能偏高」，例如倫敦的官方房租含舊租約。</p></section>
+
+<div id="tip" role="status"></div>
+<script src="data.js"></script><script src="map.js"></script><script src="tax.js"></script><script src="score.js"></script><script src="i18n-en.js"></script>
+<script>{
+const D=INDEX_DATA,C=D.cities,$=i=>document.getElementById(i),ix=n=>C.findIndex(c=>c.name==n);
+const E=INDEX_EN;let en=false;const L=(z,e)=>en?e:z,cn=c=>en?E.city[C[c].name]||C[c].name:C[c].name,on=o=>en?E.occ[D.occ[o]]||D.occ[o]:D.occ[o],bt=t=>en?E.bias[t]||t:t,sep=()=>L('：',': '),fin=()=>L('。','.');
+const NAMES={TW:'臺灣',UK:'英國',AU:'澳洲',JP:'日本',NL:'荷蘭',US:'美國',CA:'加拿大',DE:'德國',KR:'韓國',NZ:'紐西蘭',SG:'新加坡'};
+const AP='近似值';
+const S={occ:D.occ.indexOf('會計'),yr:5,ver:'s',view:'rank',lang:'zh',home:ix('臺北'),sel:ix('熊本'),pay:0,spread:true,offers:{},rents:{}};
+const VIEWS=[['rank','排名','Ranking'],['map','地圖','Map'],['why','收入對成本','Income vs cost'],['all','總覽','All jobs']];
+const idx=new Map(D.rows.map(r=>[r[0]+'|'+r[1]+'|'+r[2],r]));
+// 稅前年薪：該城市自填 > 現居地自填 > 按現居地比例調整 > 官方統計的典型薪資
+const typ=(c,o=S.occ)=>idx.get(c+'|'+o+'|'+S.yr)?.[3],ratio=()=>S.pay&&typ(S.home)?S.pay/typ(S.home):1;
+const mine=(c,o)=>o!=S.occ?0:c==S.home?S.pay:S.offers[c]||0;
+// 月租：自填金額分開記「自己租一房」和「家庭平均每人」，因為兩者意思不同
+const rk=c=>(S.ver=='f'?'f':'s')+c,base=c=>S.ver=='f'?C[c].rentF:C[c].rent,rentOf=c=>S.rents[rk(c)]??base(c);
+function calc(c,o){const r=idx.get(c+'|'+o+'|'+S.yr);if(!r)return null;
+ const g=mine(c,o)||(o==S.occ&&S.spread?r[3]*ratio():r[3]);return{c,...scoreOf(C[c],r,S.ver,g,rentOf(c))}}
+// 自填房租後，只跟房租有關的偏誤就不再適用
+const biasOf=c=>{const b=C[c].bias;return b&&rk(c)in S.rents&&/^(房租|一房)/.test(b[1])?null:b};
+const okRow=(c,o)=>!!idx.get(c+'|'+o+'|'+S.yr)?.[7];
+const list=o=>C.map((_,c)=>calc(c,o)).filter(Boolean).sort((a,b)=>b.s-a.s);
+const num=(v,d=1)=>{const t=Math.abs(v).toFixed(d);return(v<0&&+t?'−':'')+t},int=v=>(v<0?'−':'')+Math.round(Math.abs(v)).toLocaleString('en-US');
+const bin=s=>s<-2?'n2':s<0?'n1':s<2?'p1':s<4?'p2':'p3',col=s=>`background:var(--${bin(s)});color:var(--${bin(s)}t)`;
+const mon=m=>m<0?L(`每年短缺 ${num(-m)} 個月的工作地生活費`,`short by ${num(-m)} months of local living costs a year`):L(`每年多存 ${num(m)} 個月的工作地生活費`,`saves ${num(m)} months of local living costs a year`);
+const TR={r:'translate(9px,-50%)',l:'translate(calc(-100% - 9px),-50%)',t:'translate(-50%,calc(-100% - 8px))',b:'translate(-50%,8px)',br:'translate(-8px,8px)',bl:'translate(calc(-100% + 6px),8px)'};
+const cls=c=>c==S.sel?' sel':'';
+function drawMap(){const Q=new Map(list(S.occ).map(r=>[r.c,r]));
+ $('v-map').innerHTML=INDEX_MAP.map(p=>`<div class="map"><svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path d="${p.land}" fill="var(--land)" stroke="var(--panel)" stroke-width=".6"/><path d="${p.on}" fill="var(--on)" stroke="var(--panel)" stroke-width=".6"/></svg><b>${L(p.name,E.region[p.name])}</b>`+
+ Object.entries(p.pts).map(([n,[x,y]])=>{const c=ix(n),r=Q.get(c),at=`left:${x}%;top:${y}%`;return`<span class="dot" style="${at}"></span><button class="pin${cls(c)}" data-c="${c}" style="${at};transform:${TR[C[c].pos]};${r?col(r.s):'background:var(--bg);color:var(--mut)'}">${cn(c)}<strong>${r?num(r.s):L('無資料','No data')}${r&&(biasOf(c)?.[0]??AP)!=AP?'*':''}</strong></button>`}).join('')+'</div>').join('')}
+function drawRank(){const Q=list(S.occ),lo=Math.min(0,...Q.map(r=>r.m)),hi=Math.max(0,...Q.map(r=>r.m)),w=hi-lo||1,z=-lo/w*100;
+ $('v-rank').innerHTML=`<p class="mut">${L('長條是每年能多存幾個月的工作地生活費，右邊是換算後的分數。','Bars show how many months of local living costs you save in a year. The number on the right is the score.')} ${(k=>L(`這個職業和年資，${Q.length} 個城市中有 ${k} 個已確認。`,`For this job and experience, ${k} of ${Q.length} cities are confirmed.`))(Q.filter(r=>okRow(r.c,S.occ)).length)}</p>`+Q.map((r,i)=>{const n=C[r.c].name,b=biasOf(r.c);return`<button class="rk${cls(r.c)}" data-c="${r.c}"><span>${i+1}. ${cn(r.c)}${r.c==S.home?`<em>${L('我住這裡','I live here')}</em>`:S.offers[r.c]||rk(r.c)in S.rents?`<em>${L('自填','My figure')}</em>`:''}</span><span class="t" style="--z:${z}%"><i class="${r.m<0?'neg':''}" style="left:${r.m<0?z+r.m/w*100:z}%;width:${Math.abs(r.m)/w*100}%;${col(r.s)}"></i></span><span><strong>${num(r.s)}</strong>${L(' 分','')}${b&&b[0]!=AP?`<sup>*</sup><small>${bt(b[0])}</small>`:''}</span></button>`}).join('')}
+function drawWhy(){const v=$('sc'),W=v.clientWidth,H=v.clientHeight;if(!W)return;const Q=list(S.occ),t=r=>[r.Y*r.fx/1e4,r.adj*r.fx/1e4],mx=Math.max(...Q.map(r=>t(r)[0]))*1.1,my=Math.max(...Q.map(r=>t(r)[1]))*1.08;
+ const l=48,b=40,x=a=>l+a/mx*(W-l-14),y=a=>H-b-a/my*(H-b-32);let h='';
+ const step=m=>m>300?100:m>120?50:20;for(let a=0;a<=my;a+=step(my))h+=`<line x1="${l}" x2="${W-14}" y1="${y(a)}" y2="${y(a)}" stroke="var(--line)"/><text class="m" x="${l-6}" y="${y(a)+4}" text-anchor="end">${L(a,(a*10).toLocaleString('en-US'))}</text>`;
+ for(let a=step(mx);a<=mx;a+=step(mx))h+=`<text class="m" x="${x(a)}" y="${H-b+18}" text-anchor="middle">${L(a,(a*10).toLocaleString('en-US'))}</text>`;
+ h+=`<text class="m" x="${W-14}" y="${H-4}" text-anchor="end">${L('工作地年生活費（萬）','Local living cost a year (NT$ thousand)')}</text><text class="m" x="0" y="13">${L('稅後年收（萬，工時校正）','After-tax pay a year (NT$ thousand, hours-adjusted)')}</text>`;
+ const used=[];for(const[k,n]of[[1,L('0 分，打平','0, break-even')],[2,L('5 分，兩倍','5, double')]]){const e=Math.min(mx,my/k);h+=`<line x1="${x(0)}" y1="${y(0)}" x2="${x(e)}" y2="${y(e*k)}" stroke="var(--ink)" stroke-width="1.5"/>`;const f=e*.99,X=x(f)-(k==1?22:6),Y=y(f*k)+(k==1?20:4);h+=`<text x="${X}" y="${Y}" text-anchor="end" font-weight="700">${n}</text>`;used.push([X-90,Y-13,X,Y+3])}
+ for(const r of Q){const[a,c]=t(r);used.push([x(a)-8,y(c)-8,x(a)+8,y(c)+8])}
+ const pr=r=>r.c==S.sel?0:r.c==S.home?1:2;let g='';
+ for(const r of[...Q].sort((p,q)=>pr(p)-pr(q))){const[a,c]=t(r),X=x(a),Y=y(c),n=cn(r.c),tw=n.length*L(13,7.4)+2;let lab='';
+  for(const[dx,dy]of[[11,5],[-11-tw,5],[-tw/2,-12],[-tw/2,24]]){const bx=[X+dx,Y+dy-12,X+dx+tw,Y+dy+3];if(bx[0]<l||bx[2]>W||used.some(u=>u[0]<bx[2]&&u[2]>bx[0]&&u[1]<bx[3]&&u[3]>bx[1]))continue;used.push(bx);lab=`<text x="${X+dx}" y="${Y+dy}" ${pr(r)<2?'font-weight="700"':''}>${n}</text>`;break}
+  g=`<g role="button" tabindex="0" aria-label="${n} ${num(r.s)}${L(' 分','')}" data-c="${r.c}"><circle cx="${X}" cy="${Y}" r="14" fill="transparent"/><circle cx="${X}" cy="${Y}" r="${r.c==S.sel?9:7}" fill="var(--${bin(r.s)})" stroke="var(--${r.c==S.sel?'ink':'bg'})" stroke-width="${r.c==S.sel?3:2}"/>${lab}</g>`+g}
+ v.innerHTML=h+g}
+function drawAll(){const T=D.occ.map((n,o)=>({n,o,r:C.map((_,c)=>calc(c,o))})),avg=a=>{a=a.filter(Boolean);return a.reduce((s,r)=>s+r.s,0)/a.length};
+ const cs=C.map((_,c)=>c).sort((a,b)=>avg(T.map(t=>t.r[b]))-avg(T.map(t=>t.r[a])));T.sort((a,b)=>avg(b.r)-avg(a.r));
+ $('mx').innerHTML=`<thead><tr><th></th>${cs.map(c=>`<th>${cn(c)}</th>`).join('')}</tr></thead><tbody>`+T.map(t=>`<tr><th>${on(t.o)}</th>${cs.map(c=>{const r=t.r[c];return`<td>${r?`<button class="cell${c==S.sel&&t.o==S.occ?' sel':''}" data-c="${c}" data-o="${t.o}" aria-label="${cn(c)} ${on(t.o)} ${num(r.s)}" style="${col(r.s)}">${num(r.s)}</button>`:`<span class="mut">${L('無','n/a')}</span>`}</td>`}).join('')}</tr>`).join('')+'</tbody>'}
+function drawSide(full){const a=calc(S.home,S.occ),b=calc(S.sel,S.occ),A=cn(S.home),B=cn(S.sel),e=$('o1');
+ if(!a||!b){$('ctl').innerHTML=$('o2').innerHTML='';e.innerHTML=`<h2>${L(`${b?A:B}沒有${on(S.occ)}的資料`,`No ${on(S.occ).toLowerCase()} data for ${b?A:B}`)}</h2><p>${L('官方薪資調查不含公立教師。請換一個城市或職業。','The official pay survey leaves out public school teachers. Pick another city or job.')}</p>`;return}
+ const same=S.home==S.sel,M=(r,k)=>r[k]*r.fx/12,rows=[[L('稅前月薪','Gross pay'),'g'],[L('稅和強制扣款','Tax, deductions'),'tax'],[L('房租','Rent'),'rent'],[L('飲食','Food'),'food'],[L('交通水電通訊','Transport, bills'),'bills'],[L('醫療自付','Medical'),'med']],mx=Math.max(M(a,'g'),M(b,'g')),left=r=>(r.X-r.Y)*r.fx/12;
+ const bar=(v,t=int(v))=>`<div><i style="width:${Math.max(0,v)/mx*62}%"></i>${t}</div>`;
+ const kb=biasOf(S.sel),q=C[S.sel];
+ e.innerHTML=`<h2>${same?L(B+'的錢花在哪裡','Where the money goes in '+B):L(`從${A}到${B}`,`${A} to ${B}`)}</h2><div class="two"><div><strong>${num(a.s)}</strong>${A}<br><span class="mut">${mon(a.m)}</span></div>${same?'':`<div><strong>${num(b.s)}</strong>${B}${S.offers[S.sel]||rk(S.sel)in S.rents?L('（自填）',' (my figures)'):''}<br><span class="mut">${mon(b.m)}</span></div>`}</div>`;
+ if(full)controls();sync();
+ $('o2').innerHTML=`<p class="mut">${L('每月金額，換算成新臺幣元。','Monthly amounts in New Taiwan dollars. ')}${same?'':L(`淺色是${A}，深色是${B}。`,`${A} is the fainter bar, ${B} the stronger one.`)}</p>`+
+ rows.map(([n,k])=>`<div class="cmp"><span>${n}</span>${bar(M(a,k))}${same?'':bar(M(b,k))}</div>`).join('')+
+ `<div class="cmp"><span><b>${L('月底剩下','Left over')}</b></span>${bar(left(a))}${same?'':bar(left(b))}</div><p class="mut">${L(`年工時：${A} ${int(a.z)} 小時${same?'':`，${B} ${int(b.z)} 小時`}。分數已按工時校正，月底剩下沒有。稅按 2026 年單身、無扶養計算。`,`Hours worked a year: ${A} ${int(a.z)}${same?'':`, ${B} ${int(b.z)}`}. The score is adjusted for hours. The amount left over is not. Tax uses 2026 rules for a single person with no dependants.`)}</p>
+ <p class="warn"><strong>${okRow(S.sel,S.occ)?L('已確認：','Confirmed: '):L('待查證：','To be verified: ')}</strong>${okRow(S.sel,S.occ)?L('算分用到的數字都對過官方原檔。','every figure behind the score was checked against the official source.'):q.ok?L('生活費已對過官方原檔，薪資或工時用了非官方或推估的數字。','living costs were checked against official sources, but pay or hours use an unofficial or estimated figure.'):L(q.why,E.why?.[q.name]||q.why)+fin()}</p>${kb?`<p class="warn"><strong>${bt(kb[0])}${sep()}</strong>${bt(kb[1])}${fin()}</p>`:''}<details class="mut" style="margin-top:12px"><summary>${L(`${B}生活費的資料來源`,`Sources for living costs in ${B}`)}</summary>${(en?E.src[q.name]||q.src:q.src).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</details>`;}
+// 控制項只在換城市時重建，拖曳或打字時不動它，否則會失去焦點
+function controls(){const B=cn(S.sel),q=C[S.sel];$('ctl').innerHTML=(S.sel==S.home?'':`<label class="r" for="offer">${L(`在${B}的稅前年薪，含獎金`,`Gross pay a year in ${B}, bonuses included`)}</label><span class="money"><b>${q.cur}</b><input id="offer" inputmode="numeric" autocomplete="off" value="${S.offers[S.sel]?int(S.offers[S.sel]):''}"></span>`)+
+ `<label class="r" for="rentn">${L(`${B}${S.ver=='f'?'每人':''}月租`,`Rent a month${S.ver=='f'?' per person':''} in ${B}`)}</label><span class="money"><b>${q.cur}</b><input id="rentn" inputmode="numeric" autocomplete="off" value="${rk(S.sel)in S.rents?int(rentOf(S.sel)):''}"></span>
+ <input type="range" id="rent" min="0" max="200" step="5" aria-label="${L('拖曳調整月租','Drag to change rent')}" value="${rentOf(S.sel)/base(S.sel)*100}"><button class="btn" id="rst"></button>`}
+function sync(){const c=S.sel,o=$('offer'),n=$('rentn'),b=base(c);if(o)o.placeholder=int(typ(c)*(S.spread?ratio():1));if(!n)return;
+ n.placeholder=int(b);$('rst').hidden=!(rk(c)in S.rents);$('rst').textContent=`${L('回到原本的','Reset to')} ${int(b)}`}
+// 一次填多個城市：順序固定，打字時不重建
+function bulk(){if(!$('bulk').open)return;$('bt').innerHTML=`<p class="bh">${L(`空白就用灰字的數字。左格是${on(S.occ)}的稅前年薪，含獎金；右格是月租，${S.ver=='f'?'每人分攤的金額':'自己租一房的整份租金'}。`,`Leave a box empty to use the grey figure. Left: gross pay a year for this job, bonuses included. Right: rent a month, ${S.ver=='f'?'each person’s share':'the full rent for a one-bedroom'}.`)}</p>`+
+ C.map((q,c)=>`<div class="bl"><span>${cn(c)}</span><span class="mut">${q.cur}</span><input data-p="${c}" inputmode="numeric" autocomplete="off" aria-label="${cn(c)} ${L('稅前年薪','gross pay a year')}"><input data-r="${c}" inputmode="numeric" autocomplete="off" aria-label="${cn(c)} ${L('月租','rent a month')}"></div>`).join('');fill()}
+// 把目前的數字寫回所有輸入框，正在打字的那格除外
+const own=c=>c==S.home?S.pay:S.offers[c]||0;
+function put(e,v){if(e&&e!=document.activeElement)e.value=v==null||v===0&&!e.dataset.z?'':int(v)}
+function fill(){const R=c=>S.rents[rk(c)];$('myrent').dataset.z=1;put($('pay'),S.pay);put($('myrent'),R(S.home));put($('offer'),S.offers[S.sel]||0);if($('rentn')){$('rentn').dataset.z=1;put($('rentn'),R(S.sel))}
+ if($('rent')&&$('rent')!=document.activeElement)$('rent').value=rentOf(S.sel)/base(S.sel)*100;
+ for(const e of document.querySelectorAll('[data-p]')){const c=+e.dataset.p,t=typ(c);e.disabled=!t;e.placeholder=t?int(c==S.home||!S.spread?t:t*ratio()):L('無資料','No data');put(e,own(c))}
+ for(const e of document.querySelectorAll('[data-r]')){const c=+e.dataset.r;e.dataset.z=1;e.placeholder=int(base(c));put(e,R(c))}}
+// 薪資列的說明
+function payUI(){const t=typ(S.home),h=cn(S.home),q=C[S.home],j=on(S.occ),p=Math.round((ratio()-1)*100),any=S.pay||Object.keys(S.offers).length||Object.keys(S.rents).length;$('rentcur').textContent=q.cur;$('myrent').placeholder=int(base(S.home));
+ $('paycur').textContent=q.cur;$('pay').disabled=!t;$('pay').placeholder=t?int(t):L('無資料','No data');$('spread').checked=S.spread;$('spread').disabled=!S.pay;$('clear').hidden=!any;$('clear').textContent=L('清除自填金額','Clear my figures');
+ $('paymsg').textContent=!t?L(`${h}沒有${j}的資料，所以無法比較你的薪資。`,`There is no data for this job in ${h}, so your pay cannot be compared.`):!S.pay?L(`沒填就用計算模型的薪資：${h}${j}，年資 ${S.yr} 年，${q.cur} ${int(t)}。填的金額只在你的瀏覽器裡計算，不會保存。`,`Left empty, this uses the pay figure in the model: ${q.cur} ${int(t)} for this job in ${h} with ${S.yr} years of experience. What you type is calculated in your browser and not saved.`):
+ L(`你的薪資${p?`比${h}同職業的 ${q.cur} ${int(t)} ${p>0?'高':'低'} ${Math.abs(p)}%`:`跟${h}同職業差不多`}。`+(S.spread?(p?`其他城市也假設${p>0?'高':'低'} ${Math.abs(p)}%。`:''):'其他城市用計算模型的薪資。'),`Your pay is ${p?`${Math.abs(p)}% ${p>0?'above':'below'} the ${q.cur} ${int(t)} for this job in ${h}`:`about the same as others in this job in ${h}`}. `+(S.spread?(p?`Other cities are assumed to be ${Math.abs(p)}% ${p>0?'above':'below'} too.`:''):'Other cities use the pay figures in the model.'))}
+const VIEW=()=>({map:drawMap,rank:drawRank,why:drawWhy,all:drawAll})[S.view]();
+const live=()=>{VIEW();ans();payUI();drawSide();fill()},blank=v=>!/[0-9０-９]/.test(v),parse=v=>{const n=+v.replace(/[０-９]/g,d=>'０１２３４５６７８９'.indexOf(d)).replace(/[^0-9.]/g,'');return n>0&&n<1e12?n:0};
+function ans(){const Q=list(S.occ),t=Q[0],z=Q[Q.length-1],i=Q.findIndex(r=>r.c==S.home),h=cn(S.home);
+ $('ans').textContent=en?`${cn(t.c)} ranks highest at ${num(t.s)} and ${mon(t.m)}. ${cn(z.c)} ranks lowest at ${num(z.s)} and ${z.m<0?'is ':''}${mon(z.m)}. `+(i<0?`There is no data for this job in ${h}.`:`${h} scores ${num(Q[i].s)}, number ${i+1} of ${Q.length} cities.`)
+ :`${cn(t.c)}最高，${num(t.s)} 分，${mon(t.m)}。${cn(z.c)}最低，${num(z.s)} 分，${mon(z.m)}。`+(i<0?`${h}沒有這個職業的資料。`:`${h} ${num(Q[i].s)} 分，在 ${Q.length} 個城市裡排第 ${i+1}。`)}
+// 切換語言：中文原文留在 HTML，英文在 i18n-en.js
+const ZH={title:document.title};for(const e of document.querySelectorAll('[data-i]'))ZH[e.dataset.i]=e.innerHTML;
+function speak(){en=S.lang=='en';document.documentElement.lang=en?'en':'zh-Hant';const T=en?E.page:ZH;document.title=T.title;for(const e of document.querySelectorAll('[data-i]'))e.innerHTML=(T[e.dataset.i]??ZH[e.dataset.i]).replace('{n}',int(D.rows.length)).replace('{k}',int(D.rows.filter(r=>r[7]).length));
+ for(const b of $('lang').children)b.setAttribute('aria-pressed',b.dataset.g==S.lang);
+ $('occ').innerHTML=D.occ.map((n,i)=>`<option value="${i}">${on(i)}</option>`).join('');$('home').innerHTML=C.map((c,i)=>{const k=L(NAMES,E.country)[c.cc];return`<option value="${i}">${k==cn(i)?k:L(`${k} ${cn(i)}`,`${cn(i)}, ${k}`)}</option>`}).join('');
+ $('key').innerHTML=[['n2','低於 −2','Below −2'],['n1','−2 到 0，入不敷出','−2 to 0, falls short'],['p1','0 到 2','0 to 2'],['p2','2 到 4','2 to 4'],['p3','4 分以上','4 and above']].map(([k,z,e])=>`<li><i style="background:var(--${k})"></i>${L(z,e)}</li>`).join('')+`<li id="star">${L('* 分數可能偏高或偏低，點城市看原因','* Score likely too high or too low. Select the city to see why')}</li>`}
+function draw(){for(const[v]of VIEWS)$('v-'+v).hidden=v!=S.view;$('star').hidden=!['map','rank'].includes(S.view);$('main').className=S.view=='all'?'wide':'v-'+S.view;
+ $('view').innerHTML=VIEWS.map(([v,z,e])=>`<button data-v="${v}" aria-pressed="${v==S.view}">${L(z,e)}</button>`).join('');
+ VIEW();ans();payUI();drawSide(1);bulk();fill();
+ $('occ').value=S.occ;$('yr').value=S.yr;$('ver').value=S.ver;$('home').value=S.home;fit();try{localStorage.setItem('wage-index-v1',JSON.stringify({...S,view:undefined,pay:undefined,offers:undefined,rents:undefined}))}catch{}}
+// 標題裡的選單寬度跟著選到的字走
+const cv=document.createElement('canvas').getContext('2d');function fit(){for(const i of['occ','yr']){const e=$(i),s=getComputedStyle(e);cv.font=`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;e.style.width=cv.measureText(e.selectedOptions[0].text).width+parseFloat(s.fontSize)*.95+'px'}}
+for(const i of['occ','yr','ver','home'])$(i).addEventListener('change',e=>{S[i]=i=='ver'?e.target.value:+e.target.value;if(i=='home'){S.pay=0;delete S.offers[S.home]}if(i=='occ')S.offers={};draw()});
+const tag=()=>history.replaceState(null,'','#'+S.view+(en?'-en':'')),read=()=>{const[,v,g]=location.hash.match(/^#([a-z]+)(-en)?$/)||[];if(!VIEWS.some(x=>x[0]==v))return false;S.view=v;S.lang=g?'en':'zh';return true};
+$('lang').addEventListener('click',e=>{const g=e.target.dataset.g;if(g&&g!=S.lang){S.lang=g;speak();draw();tag()}});
+$('view').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){S.view=v;draw();tag();$('view').querySelector(`[data-v=${v}]`).focus()}});addEventListener('hashchange',()=>{if(read()){speak();draw()}});
+const pick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.sel=+b.dataset.c;if(b.dataset.o&&+b.dataset.o!=S.occ){S.occ=+b.dataset.o;S.offers={}}tip.style.display='none';draw();$('v-'+S.view).querySelector(`[data-c="${S.sel}"]${b.dataset.o?`[data-o="${S.occ}"]`:''}`)?.focus({preventScroll:true});if($('side').getBoundingClientRect().top>innerHeight*.8)$('side').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+const tip=$('tip');$('main').firstElementChild.addEventListener('click',pick);
+$('main').firstElementChild.addEventListener('keydown',e=>{if(e.target.tagName=='g'&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(e)}});
+$('main').firstElementChild.addEventListener('pointermove',e=>{const b=e.target.closest('[data-c]');if(!b||e.pointerType=='touch'){tip.style.display='none';return}const o=b.dataset.o?+b.dataset.o:S.occ,r=calc(+b.dataset.c,o);if(!r)return;const k=biasOf(r.c);
+ tip.innerHTML=`<strong>${cn(r.c)}${L(' ',', ')}${on(o)}${L(' ',', ')}${num(r.s)}${L(' 分','')}</strong><br>${mon(r.m)}${k&&k[0]!=AP?`<br>${bt(k[0])}${sep()}${bt(k[1])}`:''}`;tip.style.display='block';tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=(e.clientY+tip.offsetHeight+24>innerHeight?e.clientY-tip.offsetHeight-12:e.clientY+18)+'px'});
+$('main').firstElementChild.addEventListener('pointerleave',()=>tip.style.display='none');
+const setPay=(c,v)=>{v=parse(v);if(c==S.home)S.pay=v;else if(v)S.offers[c]=v;else delete S.offers[c];live()},setRent=(c,v)=>{if(blank(v))delete S.rents[rk(c)];else S.rents[rk(c)]=parse(v);live()};
+document.addEventListener('input',e=>{const t=e.target,v=t.value,b=base(S.sel);if(t.id=='pay')setPay(S.home,v);else if(t.id=='offer')setPay(S.sel,v);else if(t.id=='myrent')setRent(S.home,v);else if(t.id=='rentn')setRent(S.sel,v);
+ else if(t.id=='rent')setRent(S.sel,v==100?'':String(Math.round(b*v/100)));else if(t.dataset.p)setPay(+t.dataset.p,v);else if(t.dataset.r)setRent(+t.dataset.r,v)});
+$('side').addEventListener('click',e=>{if(e.target.id=='rst'){setRent(S.sel,'');$('rentn').focus()}});$('bulk').addEventListener('toggle',bulk);
+$('spread').addEventListener('change',e=>{S.spread=e.target.checked;live()});
+$('clear').addEventListener('click',()=>{S.pay=0;S.offers={};S.rents={};draw();$('pay').focus()});
+document.addEventListener('focusout',()=>setTimeout(fill));
+const ro=new ResizeObserver(()=>{if(S.view=='why')drawWhy()});ro.observe($('sc'));addEventListener('resize',fit);document.fonts?.ready.then(fit);
+addEventListener('claude:export',e=>e.detail.setRows('#mx',D.rows.filter(r=>r[2]==S.yr).map(r=>({[L('城市','City')]:cn(r[0]),[L('職業','Job')]:on(r[1]),[L('年資','Years')]:r[2],[L('分數','Score')]:num(calc(r[0],r[1]).s)}))));
+let sv={};try{sv=JSON.parse(localStorage.getItem('wage-index-v1'))||{};delete sv.view}catch{}
+const ok={spread:v=>typeof v=='boolean',lang:v=>['zh','en'].includes(v),occ:v=>D.occ[v],yr:v=>[3,5,10].includes(v),ver:v=>'sfp'.includes(v),view:v=>VIEWS.some(x=>x[0]==v),home:v=>C[v],sel:v=>C[v]};
+const boot=d=>{const o={...sv,...d};for(const k in ok)if(o[k]!=null&&ok[k](o[k]))S[k]=o[k];if(d?.pay>0)S.pay=d.pay;if(d?.offers)S.offers=d.offers;if(d?.rents)S.rents=d.rents;read();speak();draw()};
+window.claude?.hot?.snapshot(()=>({...S}));window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}</script></body></html>

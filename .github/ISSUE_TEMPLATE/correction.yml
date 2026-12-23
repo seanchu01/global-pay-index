@@ -1,0 +1,17 @@
+name: 更正數字 Correct a figure
+description: 發現數字、稅制或來源有誤 Report a wrong figure, tax rule or source
+title: "[更正 Correction] "
+labels: [data]
+body:
+  - type: input
+    id: where
+    attributes: {label: "哪個城市和職業 Which city and job"}
+    validations: {required: true}
+  - type: textarea
+    id: wrong
+    attributes: {label: "現在的數字和你認為正確的數字 Current figure and the figure you think is right"}
+    validations: {required: true}
+  - type: input
+    id: source
+    attributes: {label: "官方來源網址 Link to an official source"}
+    validations: {required: true}

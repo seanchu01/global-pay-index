@@ -1,0 +1,5 @@
+node_modules/
+__pycache__/
+tools/tax.json
+model/flags_備份_*
+.DS_Store

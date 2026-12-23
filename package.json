@@ -1,0 +1,16 @@
+{
+  "name": "global-pay-index",
+  "version": "1.0.0",
+  "private": true,
+  "description": "跨國薪資與工作地生活費比較 Compare pay and local living costs by job and city",
+  "license": "MIT",
+  "scripts": {
+    "build": "node tools/check.cjs --build",
+    "check": "node tools/check.cjs"
+  },
+  "devDependencies": {
+    "d3-geo": "3.1.1",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  }
+}
