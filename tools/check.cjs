@@ -20,5 +20,6 @@ ok('列數相同',L.length-1==D.rows.length);
 L.slice(1).forEach((l,i)=>{const v=l.split(','),r=D.rows[i],c=D.cities[r[0]];if(c.name!=v[0]||D.occ[r[1]]!=v[2])worst=9;['r','f','p','s'].forEach((k,j)=>worst=Math.max(worst,Math.abs(scoreOf(c,r,k).s-v[col[j]])))});
 ok(`網頁算出的分數跟模型一致（最大差 ${worst.toFixed(4)}）`,worst<.016);
 const miss=[];for(const c of D.cities){if(!E.city[c.name])miss.push(c.name);if(!E.country[c.cc])miss.push(c.cc);if(!E.src[c.name])miss.push(c.name+' 來源');if(!c.ok&&!E.why[c.name])miss.push(c.name+' 待查證原因');if(!c.okS&&!E.whyS[c.name])miss.push(c.name+' 整間一房待查證原因');if(c.okS&&!c.okF&&!E.whyF[c.name])miss.push(c.name+' 家庭版待查證原因');if(!E.cur[c.cur])miss.push(c.cur+' 貨幣');if(!E.srcR[c.name])miss.push(c.name+' 分租房間來源');for(const b of[...c.bias||[],...c.biasR||[]])if(!E.bias[b])miss.push(b)}
+if(!E.bias['薪資用平均數，通常比其他國家大多採用的中位數高'])miss.push('平均數薪資的說明');
 for(const o of D.occ)if(!E.occ[o])miss.push(o);
 ok('英文翻譯齊全',!miss.length,miss.join('、'));process.exit(bad?1:0);

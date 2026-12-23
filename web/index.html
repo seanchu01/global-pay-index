@@ -144,7 +144,11 @@ function calc(c,o){const r=idx.get(c+'|'+o+'|'+S.yr);if(!r)return null;
  const g=mine(c,o)||(o==S.occ&&S.spread?r[3]*ratio():r[3]);return{c,...scoreOf(C[c],r,S.ver,g,rentOf(c))}}
 // 自填房租後，只跟房租有關的偏誤就不再適用
 // 分租房間不用一房房租，所以同樣不套用一房的偏誤，除非該城市另有說明
-const biasOf=c=>{const m=rk(c)in S.rents,b=room()&&C[c].biasR||C[c].bias;if(m&&b==C[c].biasR&&/一房月租|^分租/.test(b?.[1]))return null;return b&&(m||room()&&b!=C[c].biasR)&&/^(房租|一房)/.test(b[1])?null:b};
+const rentBias=c=>{const m=rk(c)in S.rents,b=room()&&C[c].biasR||C[c].bias;if(m&&b==C[c].biasR&&/一房月租|^分租/.test(b?.[1]))return null;return b&&(m||room()&&b!=C[c].biasR)&&/^(房租|一房)/.test(b[1])?null:b};
+// 官方只公布平均薪資的城市（mean 列出不適用的職業，例如用薪級表的教師）：自填年薪後不適用
+const MEAN='薪資用平均數，通常比其他國家大多採用的中位數高';
+// 回傳 [方向, 原因…]；房租和薪資的方向相反時算近似值
+const biasOf=(c,o=S.occ)=>{const b=rentBias(c),q=C[c];if(!q.mean||q.mean.includes(D.occ[o])||mine(c,o))return b;return[b?.[0]=='可能偏低'?AP:'可能偏高',...b?b.slice(1):[],MEAN]},why=b=>b.slice(1).map(bt).join(L('；','. '));
 // 家庭平均版用另一種房租來源，所以確認狀態分開
 const okRow=(c,o)=>!!idx.get(c+'|'+o+'|'+S.yr)?.[{f:8,s:9}[S.ver]||7];
 const list=o=>C.map((_,c)=>calc(c,o)).filter(Boolean).sort((a,b)=>b.s-a.s);
@@ -186,7 +190,7 @@ function drawSide(full){const a=calc(S.home,S.occ),b=calc(S.sel,S.occ),A=cn(S.ho
  const bar=(v,t=int(v))=>`<div><i style="width:${Math.max(0,v)/mx*62}%"></i>${t}</div>`;
  const kb=biasOf(S.sel),q=C[S.sel];
  const cell=(r,n,m)=>`<div><b>${n}${m?L('（自填）',' (my figures)'):''}</b><strong>${num(r.s)}<small>${L('分','')}</small></strong><span class="mut">${mon(r.m)}</span></div>`;
- e.innerHTML=`<h2>${same?L(B+'的錢花在哪裡','Where the money goes in '+B):L(`${A}和${B}比一比`,`${A} and ${B} compared`)}</h2><div class="two">${cell(a,A)}${same?'':cell(b,B,S.offers[S.sel]||rk(S.sel)in S.rents)}</div>${kb?`<p class="warn">${kb[0]==AP?L(`${B}的分數是近似值`,`The ${B} score is approximate`):L(`${B}的分數${kb[0]}`,`The ${B} score is ${bt(kb[0]).toLowerCase()}`)}${L('：','. ')}${bt(kb[1])}${fin()}</p>`:''}`;
+ e.innerHTML=`<h2>${same?L(B+'的錢花在哪裡','Where the money goes in '+B):L(`${A}和${B}比一比`,`${A} and ${B} compared`)}</h2><div class="two">${cell(a,A)}${same?'':cell(b,B,S.offers[S.sel]||rk(S.sel)in S.rents)}</div>${kb?`<p class="warn">${kb[0]==AP?L(`${B}的分數是近似值`,`The ${B} score is approximate`):L(`${B}的分數${kb[0]}`,`The ${B} score is ${bt(kb[0]).toLowerCase()}`)}${L('：','. ')}${why(kb)}${fin()}</p>`:''}`;
  $('adj').firstElementChild.textContent=L(`換成我在${B}的薪資或房租`,`Use my own pay or rent in ${B}`);
  if(full)controls();sync();
  $('o2').innerHTML=`<h3>${L('每個月的錢','Money each month')}<select id="cur" aria-label="${L('用哪一種貨幣顯示','Show amounts in')}">${Object.keys(FX).map(k=>`<option value="${k}"${k==S.cur?' selected':''}>${L(`${cu(k)} ${k}`,`${k}, ${cu(k)}`)}</option>`).join('')}</select></h3>${same?'':`<p class="lg"><i class="a"></i>${A}<i class="b"></i>${B}</p>`}`+
@@ -243,8 +247,8 @@ $('view').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){S.view=v
 const pick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.sel=+b.dataset.c;if(b.dataset.o&&+b.dataset.o!=S.occ){S.occ=+b.dataset.o;S.offers={}}tip.style.display='none';draw();$('v-'+S.view).querySelector(`[data-c="${S.sel}"]${b.dataset.o?`[data-o="${S.occ}"]`:''}`)?.focus({preventScroll:true});if($('side').getBoundingClientRect().top>innerHeight*.8)$('side').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
 const tip=$('tip');$('main').firstElementChild.addEventListener('click',pick);
 $('main').firstElementChild.addEventListener('keydown',e=>{if(e.target.tagName=='g'&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(e)}});
-$('main').firstElementChild.addEventListener('pointermove',e=>{const b=e.target.closest('[data-c]');if(!b||e.pointerType=='touch'){tip.style.display='none';return}const o=b.dataset.o?+b.dataset.o:S.occ,r=calc(+b.dataset.c,o);if(!r)return;const k=biasOf(r.c);
- tip.innerHTML=`<strong>${cn(r.c)}${L(' ',', ')}${on(o)}${L(' ',', ')}${num(r.s)}${L(' 分','')}</strong><br>${mon(r.m)}${k&&k[0]!=AP?`<br>${bt(k[0])}${sep()}${bt(k[1])}`:''}`;tip.style.display='block';tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=(e.clientY+tip.offsetHeight+24>innerHeight?e.clientY-tip.offsetHeight-12:e.clientY+18)+'px'});
+$('main').firstElementChild.addEventListener('pointermove',e=>{const b=e.target.closest('[data-c]');if(!b||e.pointerType=='touch'){tip.style.display='none';return}const o=b.dataset.o?+b.dataset.o:S.occ,r=calc(+b.dataset.c,o);if(!r)return;const k=biasOf(r.c,o);
+ tip.innerHTML=`<strong>${cn(r.c)}${L(' ',', ')}${on(o)}${L(' ',', ')}${num(r.s)}${L(' 分','')}</strong><br>${mon(r.m)}${k&&k[0]!=AP?`<br>${bt(k[0])}${sep()}${why(k)}`:''}`;tip.style.display='block';tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=(e.clientY+tip.offsetHeight+24>innerHeight?e.clientY-tip.offsetHeight-12:e.clientY+18)+'px'});
 $('main').firstElementChild.addEventListener('pointerleave',()=>tip.style.display='none');
 const setPay=(c,v)=>{v=parse(v);if(c==S.home)S.pay=v;else if(v)S.offers[c]=v;else delete S.offers[c];live()},setRent=(c,v)=>{if(blank(v))delete S.rents[rk(c)];else S.rents[rk(c)]=parse(v);live()};
 document.addEventListener('input',e=>{const t=e.target,v=t.value,b=base(S.sel);if(t.id=='pay')setPay(S.home,v);else if(t.id=='offer')setPay(S.sel,v);else if(t.id=='myrent')setRent(S.home,v);else if(t.id=='rentn')setRent(S.sel,v);
