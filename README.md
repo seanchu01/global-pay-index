@@ -21,7 +21,7 @@ Living costs cover rent, food, transport, utilities, communications and out-of-p
 
 ## What the years mean
 
-Most official pay data is not split by experience, so the years are mostly estimates. In the UK and the Netherlands, for example, “5 years” means median pay for the job, not people with exactly five years behind them. UK, Netherlands, US and Germany: 3, 5 and 10 years stand for the 25th, 50th and 75th percentiles of pay in the same job. Canada uses the median and the midpoints of the ranges around it, New Zealand uses published pay ranges, and Taiwan and Singapore use age groups. All of these are approximations. Australia publishes only averages, so all three levels are the same. Only Japan and South Korea group pay by years worked. Teachers, and nurses in some cities, use a pay scale where one is available.
+Most official pay data is not split by experience, so the years are mostly estimates. In the UK and the Netherlands, for example, “5 years” means median pay for the job, not people with exactly five years behind them. UK, Netherlands, US and Germany: 3, 5 and 10 years stand for the 25th, 50th and 75th percentiles of pay in the same job. Canada uses the median and the midpoints of the ranges around it, New Zealand uses pay ranges from a careers website (5 years is the midpoint of the common range), and Taiwan and Singapore use age groups. All of these are approximations. Australia publishes only averages, so all three levels are the same. Only Japan and South Korea group pay by years worked. Teachers, and nurses in some cities, use a pay scale where one is available. Most pay figures for Japan, South Korea, Australia and Taiwan are means, which usually run higher than medians.
 
 ## How far to trust it
 
