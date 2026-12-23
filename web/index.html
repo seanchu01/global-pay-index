@@ -79,7 +79,7 @@ label.r{display:block;margin:16px 0 0;font-weight:700}input[type=range]{width:10
 <div data-i="d5"><strong>5 分</strong>每年多存 12 個月的工作地生活費，收入約是生活費的兩倍。</div>
 <div data-i="d10"><strong>±10 分</strong>理論上的兩端。越靠近兩端，同樣多存一個月，分數動得越少。</div></div>
 <p style="margin-top:16px" data-i="df">結餘比 m＝12 ×（稅後年收 × 1,800 ÷ 年工時 − 工作地年生活費）÷ 工作地年生活費；分數＝10m ÷（|m| ＋ 12）。</p>
-<p class="mut" data-i="dn">數據為 2026-12-23 版計算模型，{n} 筆中有 {k} 筆已確認。「已確認」指算分用到的每個數字，都從官方原檔或官方表格讀出並核對過。「待查證」指其中有非官方來源、自行假設的數字，或用其他城市換算的數字。兩者說的是資料來源，不是準確度：已確認的城市也可能因為統計範圍不同而標「可能偏高」，例如倫敦的官方房租含舊租約。</p></section>
+<p class="mut" data-i="dn">數據為 2026-12-23 版計算模型，{n} 筆中，單身版有 {k} 筆已確認，家庭平均版因為房租來源不同，有 {f} 筆已確認。「已確認」指算分用到的每個數字，都從官方原檔或官方表格讀出並核對過。「待查證」指其中有非官方來源、自行假設的數字，或用其他城市換算的數字。兩者說的是資料來源，不是準確度：已確認的城市也可能因為統計範圍不同而標「可能偏高」，例如倫敦的官方房租含舊租約。</p></section>
 
 <div id="tip" role="status"></div>
 <script src="data.js"></script><script src="map.js"></script><script src="tax.js"></script><script src="score.js"></script><script src="i18n-en.js"></script>
@@ -100,7 +100,8 @@ function calc(c,o){const r=idx.get(c+'|'+o+'|'+S.yr);if(!r)return null;
  const g=mine(c,o)||(o==S.occ&&S.spread?r[3]*ratio():r[3]);return{c,...scoreOf(C[c],r,S.ver,g,rentOf(c))}}
 // 自填房租後，只跟房租有關的偏誤就不再適用
 const biasOf=c=>{const b=C[c].bias;return b&&rk(c)in S.rents&&/^(房租|一房)/.test(b[1])?null:b};
-const okRow=(c,o)=>!!idx.get(c+'|'+o+'|'+S.yr)?.[7];
+// 家庭平均版用另一種房租來源，所以確認狀態分開
+const okRow=(c,o)=>!!idx.get(c+'|'+o+'|'+S.yr)?.[S.ver=='f'?8:7];
 const list=o=>C.map((_,c)=>calc(c,o)).filter(Boolean).sort((a,b)=>b.s-a.s);
 const num=(v,d=1)=>{const t=Math.abs(v).toFixed(d);return(v<0&&+t?'−':'')+t},int=v=>(v<0?'−':'')+Math.round(Math.abs(v)).toLocaleString('en-US');
 const bin=s=>s<-2?'n2':s<0?'n1':s<2?'p1':s<4?'p2':'p3',col=s=>`background:var(--${bin(s)});color:var(--${bin(s)}t)`;
@@ -137,7 +138,7 @@ function drawSide(full){const a=calc(S.home,S.occ),b=calc(S.sel,S.occ),A=cn(S.ho
  $('o2').innerHTML=`<p class="mut">${L('每月金額，換算成新臺幣元。','Monthly amounts in New Taiwan dollars. ')}${same?'':L(`淺色是${A}，深色是${B}。`,`${A} is the fainter bar, ${B} the stronger one.`)}</p>`+
  rows.map(([n,k])=>`<div class="cmp"><span>${n}</span>${bar(M(a,k))}${same?'':bar(M(b,k))}</div>`).join('')+
  `<div class="cmp"><span><b>${L('月底剩下','Left over')}</b></span>${bar(left(a))}${same?'':bar(left(b))}</div><p class="mut">${L(`年工時：${A} ${int(a.z)} 小時${same?'':`，${B} ${int(b.z)} 小時`}。分數已按工時校正，月底剩下沒有。稅按 2026 年單身、無扶養計算。`,`Hours worked a year: ${A} ${int(a.z)}${same?'':`, ${B} ${int(b.z)}`}. The score is adjusted for hours. The amount left over is not. Tax uses 2026 rules for a single person with no dependants.`)}</p>
- <p class="warn"><strong>${okRow(S.sel,S.occ)?L('已確認：','Confirmed: '):L('待查證：','To be verified: ')}</strong>${okRow(S.sel,S.occ)?L('算分用到的數字都對過官方原檔。','every figure behind the score was checked against the official source.'):q.ok?L('生活費已對過官方原檔，薪資或工時用了非官方或推估的數字。','living costs were checked against official sources, but pay or hours use an unofficial or estimated figure.'):L(q.why,E.why?.[q.name]||q.why)+fin()}</p>${kb?`<p class="warn"><strong>${bt(kb[0])}${sep()}</strong>${bt(kb[1])}${fin()}</p>`:''}<details class="mut" style="margin-top:12px"><summary>${L(`${B}生活費的資料來源`,`Sources for living costs in ${B}`)}</summary>${(en?E.src[q.name]||q.src:q.src).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</details>`;}
+ <p class="warn"><strong>${okRow(S.sel,S.occ)?L('已確認：','Confirmed: '):L('待查證：','To be verified: ')}</strong>${okRow(S.sel,S.occ)?L('算分用到的數字都對過官方原檔。','every figure behind the score was checked against the official source.'):(S.ver=='f'?q.okF:q.ok)?L('生活費已對過官方原檔，薪資或工時用了非官方或推估的數字。','living costs were checked against official sources, but pay or hours use an unofficial or estimated figure.'):(S.ver=='f'&&q.ok?L(q.whyF,E.whyF[q.name]||q.whyF):L(q.why,E.why?.[q.name]||q.why))+fin()}</p>${kb?`<p class="warn"><strong>${bt(kb[0])}${sep()}</strong>${bt(kb[1])}${fin()}</p>`:''}<details class="mut" style="margin-top:12px"><summary>${L(`${B}生活費的資料來源`,`Sources for living costs in ${B}`)}</summary>${(en?E.src[q.name]||q.src:q.src).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</details>`;}
 // 控制項只在換城市時重建，拖曳或打字時不動它，否則會失去焦點
 function controls(){const B=cn(S.sel),q=C[S.sel];$('ctl').innerHTML=(S.sel==S.home?'':`<label class="r" for="offer">${L(`在${B}的稅前年薪，含獎金`,`Gross pay a year in ${B}, bonuses included`)}</label><span class="money"><b>${q.cur}</b><input id="offer" inputmode="numeric" autocomplete="off" value="${S.offers[S.sel]?int(S.offers[S.sel]):''}"></span>`)+
  `<label class="r" for="rentn">${L(`${B}${S.ver=='f'?'每人':''}月租`,`Rent a month${S.ver=='f'?' per person':''} in ${B}`)}</label><span class="money"><b>${q.cur}</b><input id="rentn" inputmode="numeric" autocomplete="off" value="${rk(S.sel)in S.rents?int(rentOf(S.sel)):''}"></span>
@@ -166,7 +167,7 @@ function ans(){const Q=list(S.occ),t=Q[0],z=Q[Q.length-1],i=Q.findIndex(r=>r.c==
  :`${cn(t.c)}最高，${num(t.s)} 分，${mon(t.m)}。${cn(z.c)}最低，${num(z.s)} 分，${mon(z.m)}。`+(i<0?`${h}沒有這個職業的資料。`:`${h} ${num(Q[i].s)} 分，在 ${Q.length} 個城市裡排第 ${i+1}。`)}
 // 切換語言：中文原文留在 HTML，英文在 i18n-en.js
 const ZH={title:document.title};for(const e of document.querySelectorAll('[data-i]'))ZH[e.dataset.i]=e.innerHTML;
-function speak(){en=S.lang=='en';document.documentElement.lang=en?'en':'zh-Hant';const T=en?E.page:ZH;document.title=T.title;for(const e of document.querySelectorAll('[data-i]'))e.innerHTML=(T[e.dataset.i]??ZH[e.dataset.i]).replace('{n}',int(D.rows.length)).replace('{k}',int(D.rows.filter(r=>r[7]).length));
+function speak(){en=S.lang=='en';document.documentElement.lang=en?'en':'zh-Hant';const T=en?E.page:ZH;document.title=T.title;for(const e of document.querySelectorAll('[data-i]'))e.innerHTML=(T[e.dataset.i]??ZH[e.dataset.i]).replace('{n}',int(D.rows.length)).replace('{k}',int(D.rows.filter(r=>r[7]).length)).replace('{f}',int(D.rows.filter(r=>r[8]).length));
  for(const b of $('lang').children)b.setAttribute('aria-pressed',b.dataset.g==S.lang);
  $('occ').innerHTML=D.occ.map((n,i)=>`<option value="${i}">${on(i)}</option>`).join('');$('home').innerHTML=C.map((c,i)=>{const k=L(NAMES,E.country)[c.cc];return`<option value="${i}">${k==cn(i)?k:L(`${k} ${cn(i)}`,`${cn(i)}, ${k}`)}</option>`}).join('');
  $('key').innerHTML=[['n2','低於 −2','Below −2'],['n1','−2 到 0，入不敷出','−2 to 0, falls short'],['p1','0 到 2','0 to 2'],['p2','2 到 4','2 to 4'],['p3','4 分以上','4 and above']].map(([k,z,e])=>`<li><i style="background:var(--${k})"></i>${L(z,e)}</li>`).join('')+`<li id="star">${L('* 分數可能偏高或偏低，點城市看原因','* Score likely too high or too low. Select the city to see why')}</li>`}

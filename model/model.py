@@ -34,15 +34,15 @@ YEARS = [3, 5, 10]
 CITIES = {
     # ---- 既有城市：照試算表原值，不可更動 ----
     "臺北": dict(country="TW", ccy="TWD", fx=1.0, housing=12500, food=5421, eat=4979, tuc=3798,
-               rings=None, src="試算表既有值；非房租 2026-12-22 已對臺北市家庭收支 114 年核對（食品 5,421、餐飲服務 4,979、水電＋交通＋資通訊 3,798）", status="已確認"),
+               rings=None, src="家庭版房租：單身版改用前的整份租約中位 12,500（出處待補）；非房租 2026-12-22 已對臺北市家庭收支 114 年核對（食品 5,421、餐飲服務 4,979、水電＋交通＋資通訊 3,798）", status="已確認"),
     "倫敦": dict(country="UK", ccy="GBP", fx=43.4, housing=827, food=124, eat=52.9, tuc=360.2,
-               rings=None, src="試算表既有值", status="已確認"),
+               rings=None, src="ONS Family Spending", status="已確認"),
     "曼徹斯特": dict(country="UK", ccy="GBP", fx=43.4, housing=587, food=125.1, eat=42.8, tuc=341,
-                 rings=None, src="試算表既有值", status="已確認"),
+                 rings=None, src="ONS Family Spending", status="已確認"),
     "雪梨": dict(country="AU", ccy="AUD", fx=21.77, housing=755 * 52 / 12 / 2.723, food=363.8, eat=246.3,
-               tuc=705.7, rings=None, src="試算表既有值", status="已確認"),
+               tuc=705.7, rings=None, src="ABS HES 2015-16＋CPI；家庭版房租：NSW Rent and Sales Report 2026Q2 週租中位 755÷戶量", status="已確認"),
     "墨爾本": dict(country="AU", ccy="AUD", fx=21.77, housing=626 * 52 / 12 / 2.655, food=373.1, eat=217.5,
-                tuc=710.3, rings=None, src="試算表既有值", status="已確認"),
+                tuc=710.3, rings=None, src="ABS HES 2015-16＋CPI；家庭版房租：Homes Victoria 2026Q2 週租中位 626÷戶量", status="已確認"),
 }
 
 # ---- 日本（japan.md）----
@@ -275,7 +275,7 @@ for _c, (_tr, _en, _cm, _ct, _hh) in {"倫敦": (71.4, 34.6, 21.2, 1807.95, 2.4)
     _w = 52 / 12 / _hh
     CITIES[_c] = dict(CITIES[_c], food=CITIES[_c]["food"] * UK_CPI["food"], eat=CITIES[_c]["eat"] * UK_CPI["eat"],
                       tuc=(_tr * UK_CPI["trans"] + _en * UK_CPI["energy"] + _cm * UK_CPI["comm"]) * _w + _ct * UK_CT_RATIO / 12 / _hh,
-                      src="ONS Family Spending FYE2023–25 A33/A35（去除房貸利息）＋CPI 2026-11；市政稅 MHCLG 2026-27 每戶平均；房租試算表既有值",
+                      src="ONS Family Spending FYE2023–25 A33/A35（去除房貸利息）＋CPI 2026-11；市政稅 MHCLG 2026-27 每戶平均；家庭版房租：每人 827／587 出處待補",
                       status="待查證")
 
 # ---- 單身版生活成本（2026-12-18，使用者同意以單身版為主、家庭平均版並列）----
@@ -436,7 +436,7 @@ for _c, (_v, _s) in MED.items():
 #   已確認＝每個數字都是從官方發布機關的原檔或官方表格讀出、已重新核對，計算可重現；
 #           用較大範圍的官方值（全國、地區、省）、新舊租約混合、全房型租金等「口徑近似」允許，但寫在說明裡
 #   待查證＝有非官方來源、有自己假設的數字（面積、比例、利率、成長率），或用別的城市的值換算
-#   家庭平均版才用到的數字（每人房租除數）不影響主分數狀態，另寫在說明裡
+#   家庭平均版才用到的數字（每人房租）不影響主分數狀態，另在 FAM_STATUS 判定
 # 2026-12-23 核對紀錄見 審查_資料完整度.md 14.11
 CITY_STATUS = {
     "臺北": ("已確認", "實價登錄、家庭收支 114、衛福部 NHE；薪資用全國值"),
@@ -462,8 +462,25 @@ CITY_STATUS = {
     "奧克蘭": ("已確認", "Stats NZ HES 2022/23 奧克蘭、MBIE 押金資料、奧克蘭市政府戶量；外食比例與能源用全國值"),
     "新加坡": ("待查證", "數字都是官方值；一房面積 50㎡ 是假設；私宅不是本地人主要住房"),
 }
+# 家庭平均版另外用「每人房租」，所以狀態分開判定（2026-12-23）。沒列在這裡的城市跟單身版相同；
+#   單身版待查證的城市，家庭版也是待查證
+FAM_STATUS = {
+    "臺北": "家庭版房租是整份租約中位 12,500，沒有除以人數，出處待補",
+    "倫敦": "家庭版每人房租 827 出處待補",
+    "曼徹斯特": "家庭版每人房租 587 出處待補",
+    "東京": "家庭版的租屋戶人數借用大阪市 1.48 人",
+    "熊本": "家庭版的租屋戶人數借用大阪市 1.48 人",
+    "紐約": "家庭版房租來自 Miller Samuel（民間）",
+    "休士頓": "家庭版房租來自 RentCafe（民間）",
+    "多倫多": "家庭版每人房租÷2 人是假設",
+    "溫哥華": "家庭版每人房租÷2 人是假設",
+    "慕尼黑": "家庭版每人 45㎡ 是假設",
+    "柏林": "家庭版每人 45㎡ 是假設",
+    "德勒斯登": "家庭版每人 45㎡ 是假設",
+}
 for _c, (_st, _nt) in CITY_STATUS.items():
-    CITIES[_c] = dict(CITIES[_c], status=_st, status_note=_nt)
+    CITIES[_c] = dict(CITIES[_c], status=_st, status_note=_nt,
+                      status_fam="待查證" if _c in FAM_STATUS else _st, status_note_fam=FAM_STATUS.get(_c, _nt))
 
 CITY_ORDER = ["臺北", "倫敦", "曼徹斯特", "雪梨", "墨爾本", "東京", "大阪", "熊本", "阿姆斯特丹", "鹿特丹", "紐約", "休士頓", "鳳凰城", "舊金山灣區", "多倫多", "溫哥華", "慕尼黑", "柏林", "德勒斯登", "首爾", "奧克蘭", "新加坡"]
 
@@ -929,34 +946,40 @@ def add(city, occ, yrs, gross, R, S, rule, src, status, note="", extra=None, che
 
 # ===== 3a. 既有 27 列（照抄，必須重現）=====
 for y, L, S, chk in zip(YEARS, (731100, 755988, 826644), (29, 30, 31), (5.1, 5.3, 5.7)):
-    add("臺北", "護理師", y, L, 41.41, S, "tw_general", "試算表既有", "待查證", check=chk,
-        note="試算表自註待查證：薪資為護助e起來（nursingpossible 整理）內插")
+    add("臺北", "護理師", y, L, 41.41, S, "tw_general", "護助e起來（非官方，nursingpossible 整理）", "待查證", check=chk,
+        note="薪資由非官方整理內插")
 for y, L, S, chk in zip(YEARS, (34592 * 1.189 + 6919, 39043 * 1.178 + 7809, 48117 * 1.104 + 8746),
                         (35, 37, 41), (5.5, 6.0, 6.5)):
-    add("倫敦", "護理師", y, L, 37.7, S, "uk_nhs", "試算表既有", "已確認", check=chk)
+    add("倫敦", "護理師", y, L, 37.7, S, "uk_nhs", "NHS Employers AfC 2026/27 薪級＋內倫敦加給×DHSC 2024-25 實際總收入÷底薪倍數；工時 ASHE 2026P T14.9a SOC 223；退休金 NHSBSA 2026-27", "已確認", check=chk,
+        note="年資＝Band 5 中階／Band 5 頂階／Band 6 頂階；倍數 1.189／1.178／1.104；休假＝AfC 27／29／33 天＋8 天國定假日")
 for y, L, S, chk in zip(YEARS, (34592 * 1.189, 39043 * 1.178, 48117 * 1.104), (35, 37, 41), (5.9, 6.3, 6.8)):
-    add("曼徹斯特", "護理師", y, L, 37.7, S, "uk_nhs", "試算表既有", "已確認", check=chk)
+    add("曼徹斯特", "護理師", y, L, 37.7, S, "uk_nhs", "NHS Employers AfC 2026/27 薪級×DHSC 2024-25 實際總收入÷底薪倍數；工時 ASHE 2026P T14.9a SOC 223；退休金 NHSBSA 2026-27", "已確認", check=chk,
+        note="年資＝Band 5 中階／Band 5 頂階／Band 6 頂階；倍數 1.189／1.178／1.104；休假＝AfC 27／29／33 天＋8 天國定假日")
 AU_NURSE_ADJ = 365 / 7 * (2344.2 / 1999.6)
 for y, w, chk in zip(YEARS, (1828.5, 2009.5, 2199.6), (6.3, 6.6, 6.9)):
-    add("雪梨", "護理師", y, w * AU_NURSE_ADJ, 41, 31, "au", "試算表既有", "已確認", check=chk)
+    add("雪梨", "護理師", y, w * AU_NURSE_ADJ, 41, 31, "au", "NSW Health IB2026_018 註冊護理師第 4／6／8 年週薪×ABS EEH 2025-05 倍數", "待查證", check=chk,
+        note="×（全國護理師平均週薪÷NSW 第 8 年底薪＝1.172）是假設，工時 41 出處待補")
 for y, w, chk in zip(YEARS, (1786.3, 1919.1, 2089.4), (6.6, 6.8, 7.0)):
-    add("墨爾本", "護理師", y, w * AU_NURSE_ADJ, 41, 33, "au", "試算表既有", "已確認", check=chk)
+    add("墨爾本", "護理師", y, w * AU_NURSE_ADJ, 41, 33, "au", "維州公立護理師協約 2024-2028（FWC AE526693）RN Grade 2 第 4／6／8 年週薪×ABS EEH 2025-05 倍數", "待查證", check=chk,
+        note="×（全國護理師平均週薪÷NSW 第 8 年底薪＝1.172）是假設，工時 41 出處待補；週薪經第三方整理核對，未讀協約原檔")
 for y, L, chk in zip(YEARS, (47961, 54131, 64684), (4.9, 5.4, 6.0)):
-    add("倫敦", "教師", y, L, 50.1, 65, "uk_tps", "試算表既有", "已確認", check=chk)
+    add("倫敦", "教師", y, L, 50.1, 65, "uk_tps", "教育部 STPCD 2026 附錄 3 內倫敦薪級 M4／M6／U3；工時 DfE Working Lives of Teachers 第 4 波；退休金 TPS", "已確認", check=chk,
+        note="工時是所有全職教師平均 50.1（2025，中學 49.3）；上課 195 天；TPS 費率用 2025-26 官方值，級距調到 2026-27")
 for y, L, chk in zip(YEARS, (40941, 46940, 52835), (5.3, 5.8, 6.2)):
-    add("曼徹斯特", "教師", y, L, 50.1, 65, "uk_tps", "試算表既有", "已確認", check=chk)
+    add("曼徹斯特", "教師", y, L, 50.1, 65, "uk_tps", "教育部 STPCD 2026 附錄 3 倫敦以外薪級 M4／M6／U3；工時 DfE Working Lives of Teachers 第 4 波；退休金 TPS", "已確認", check=chk,
+        note="工時是所有全職教師平均 50.1（2025，中學 49.3）；上課 195 天；TPS 費率用 2025-26 官方值，級距調到 2026-27")
 for y, L, chk in zip(YEARS, (108421, 124696, 133422), (6.0, 6.4, 6.7)):
-    add("雪梨", "教師", y, L, 50, 60, "au", "試算表既有", "待查證", check=chk,
-        note="試算表自註待查證：工時為中位數、60天假期")
+    add("雪梨", "教師", y, L, 50, 60, "au", "NSW 公立學校教師薪級（出處待補）", "待查證", check=chk,
+        note="工時為中位數、60天假期")
 for y, L, chk in zip(YEARS, (101121, 106758, 133456), (6.0, 6.2, 6.9)):
-    add("墨爾本", "教師", y, L, 50, 60, "au", "試算表既有", "待查證", check=chk,
-        note="試算表自註待查證：薪資取自投票用協約附表，待官方版")
+    add("墨爾本", "教師", y, L, 50, 60, "au", "維州公立學校協約投票用附表（待官方版）", "待查證", check=chk,
+        note="薪資取自投票用協約附表，待官方版")
 for y, m, ins, rate, chk in zip(YEARS, (61230, 63530, 72870), (32680, 34980, 40730),
                                 (0.1633, 0.0783, 0.0783), (5.7, 5.9, 6.4)):
     # 2026-12-18：加入 2026-07-01 起專業加給（含學術研究加給）每月 +2,000（行政院核定、追加預算 2026-11-20 三讀）
     #   年終以 1.5 個月計（×13.5 同原式）；保險俸額（本俸）不變；30 列核對仍用原月薪
     m2 = m + 2000
-    add("臺北", "教師", y, m2 * 13.5, 45, 60, "tw_teacher", "試算表既有＋2026-07 加給", "待查證", check=chk,
+    add("臺北", "教師", y, m2 * 13.5, 45, 60, "tw_teacher", "公立教師薪額表（出處待補）＋2026-07 加給", "待查證", check=chk,
         check_gross=m * 13.5, check_extra=dict(月薪=m, 保險俸額=ins, 公保費率=rate, 本薪=ins),
         note="I-BEST 工時非官方；已含 2026-07-01 起每月加給 +2,000（行政院核定、追加預算 2026-11-20 三讀）",
         extra=dict(月薪=m2, 保險俸額=ins, 公保費率=rate, 本薪=ins))
@@ -1578,7 +1601,7 @@ def main():
     cols = ["城市", "國家", "職業", "年資", "稅前年收(當地)", "所得稅", "社會保險", "退休金", "個人健保",
             "稅後年收X", "年生活成本Y", "年工時Z", "E", "AD", "舒適分數", "舒適分數含工時(主分數)",
             "稅後年收TWD", "年生活成本TWD", "年生活成本Y_家庭平均", "家庭平均 舒適分數", "家庭平均 含工時",
-            "退休金當收入 含工時", "狀態", "主要來源"]
+            "退休金當收入 含工時", "狀態", "狀態_家庭平均", "主要來源"]
     order = {c: i for i, c in enumerate(CITY_ORDER)}
     results.sort(key=lambda x: (order[x[0]["city"]], OCCS.index(x[0]["occ"]), x[0]["yrs"]))
     with open(os.path.join(HERE, "results.csv"), "w", newline="", encoding="utf-8-sig") as f:
@@ -1586,13 +1609,13 @@ def main():
         w.writerow(cols)
         for r, s in results:
             c = CITIES[r["city"]]
-            status = "待查證" if "待查證" in (r["status"], c["status"]) else "已確認"
+            status, status_fam = ("待查證" if "待查證" in (r["status"], c[k]) else "已確認" for k in ("status", "status_fam"))
             w.writerow([r["city"], c["country"], r["occ"], r["yrs"], round(r["gross"]), round(s["income_tax"]),
                         round(s["social"]), round(s["pension"]), round(s["health"]), round(s["X"]),
                         round(s["Y"]), round(s["Z"]), round(s["E"], 3), round(s["AD"], 3),
                         round(s["s_plain"], 2), round(s["s_main"], 2), round(s["X_twd"]), round(s["Y_twd"]),
                         round(s["Y_fam"]), round(s["s_plain_fam"], 2), round(s["s_main_fam"], 2),
-                        round(s["s_main_pen"], 2), status, r["src"]])
+                        round(s["s_main_pen"], 2), status, status_fam, r["src"]])
 
     # ---- inputs.csv ----
     with open(os.path.join(HERE, "inputs.csv"), "w", newline="", encoding="utf-8-sig") as f:
@@ -1609,7 +1632,7 @@ def main():
         w = csv.writer(f)
         w.writerow(["城市", "國家", "貨幣", "匯率→TWD", "一房月租(預設)", "在家飲食", "外食", "交通水電通訊",
                     "醫療自付(每人)", "一房_市中心", "一房_內郊", "一房_外郊", "單身年生活成本Y", "單身年生活成本TWD",
-                    "家庭平均每人房租", "家庭平均年生活成本Y", "家庭平均版房租除數", "支出調查戶量", "來源", "狀態", "狀態說明"])
+                    "家庭平均每人房租", "家庭平均年生活成本Y", "家庭平均版房租除數", "支出調查戶量", "來源", "狀態", "狀態說明", "狀態_家庭平均", "狀態說明_家庭平均"])
         for name in CITY_ORDER:
             c = CITIES[name]
             rg = c["rings"] or {}
@@ -1618,7 +1641,8 @@ def main():
             w.writerow([name, c["country"], c["ccy"], c["fx"], round(c["housing"], 1), round(c["food"], 1),
                         round(c["eat"], 1), round(c["tuc"], 1), round(c.get("med", 0), 1), g("centre"), g("inner"), g("outer"),
                         round(Y), round(Y * c["fx"]), round(c["housing_fam"], 1), round(annual_cost(name)),
-                        HH_RENT[name], HH_SPEND[name], c["src"], c["status"], c.get("status_note", "")])
+                        HH_RENT[name], HH_SPEND[name], c["src"], c["status"], c.get("status_note", ""),
+                        c["status_fam"], c["status_note_fam"]])
 
     write_flags(results, checks, fails)
 

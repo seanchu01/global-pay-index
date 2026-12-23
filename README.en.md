@@ -21,7 +21,7 @@ Living costs cover rent, food, transport, utilities, communications and out-of-p
 
 ## How far to trust it
 
-Each row is marked confirmed or to be verified. Confirmed means every figure behind the score was checked against the official source. It describes the source, not accuracy. The criteria, sources and checks are in the [verification log](docs/sources-and-verification.md), and known issues are in [flags.md](model/flags.md). Both are in Chinese.
+Each row is marked confirmed or to be verified. Confirmed means every figure behind the score was checked against the official source. It describes the source, not accuracy. The single-person and household versions use different rent sources, so each has its own status. The criteria, sources and checks are in the [verification log](docs/sources-and-verification.md), and known issues are in [flags.md](model/flags.md). Both are in Chinese.
 
 Use the figures for comparison and discussion, not as tax, immigration or career advice.
 

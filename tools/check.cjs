@@ -5,7 +5,8 @@ let bad=0;const ok=(t,c,d='')=>{console.log((c?'通過':'失敗')+'　'+t+(c||!d
 const files=['model/results.csv','model/inputs.csv','model/cities.csv','model/總表_主分數.csv','model/總表_明細.csv','web/data.js','web/map.js'],read=()=>files.map(f=>fs.existsSync(at(f))?fs.readFileSync(at(f),'utf8').replace(/\r\n/g,'\n'):'');
 const flags=at('model/flags.md'),old=fs.readFileSync(flags,'utf8'),noDate=t=>t.replace(/\r\n/g,'\n').replace(/產生日期：[\d-]+/,'');
 const before=read(),log=run(py,['model/model.py']);
-if(noDate(old)==noDate(fs.readFileSync(flags,'utf8')))fs.writeFileSync(flags,old); // 只有日期不同就還原run(py,['make_tables.py'],{cwd:at('model')});
+if(noDate(old)==noDate(fs.readFileSync(flags,'utf8')))fs.writeFileSync(flags,old); // 只有日期不同就還原
+run(py,['make_tables.py'],{cwd:at('model')});
 ok('模型重現檢查',/失敗 0 列/.test(log),log.split('\n')[1]);
 run(py,['tools/export_tax.py','model','tools/tax.json','--check']);
 try{ok(run(process.execPath,['tools/check_tax.cjs','tools/tax.json']).split('；')[0],true)}catch(e){ok('網頁稅制跟模型一致',false,e.stdout)}
@@ -18,6 +19,6 @@ const col=['舒適分數含工時(主分數)','家庭平均 含工時','退休�
 ok('列數相同',L.length-1==D.rows.length);
 L.slice(1).forEach((l,i)=>{const v=l.split(','),r=D.rows[i],c=D.cities[r[0]];if(c.name!=v[0]||D.occ[r[1]]!=v[2])worst=9;['s','f','p'].forEach((k,j)=>worst=Math.max(worst,Math.abs(scoreOf(c,r,k).s-v[col[j]])))});
 ok(`網頁算出的分數跟模型一致（最大差 ${worst.toFixed(4)}）`,worst<.016);
-const miss=[];for(const c of D.cities){if(!E.city[c.name])miss.push(c.name);if(!E.country[c.cc])miss.push(c.cc);if(!E.src[c.name])miss.push(c.name+' 來源');if(!c.ok&&!E.why[c.name])miss.push(c.name+' 待查證原因');for(const b of c.bias||[])if(!E.bias[b])miss.push(b)}
+const miss=[];for(const c of D.cities){if(!E.city[c.name])miss.push(c.name);if(!E.country[c.cc])miss.push(c.cc);if(!E.src[c.name])miss.push(c.name+' 來源');if(!c.ok&&!E.why[c.name])miss.push(c.name+' 待查證原因');if(c.ok&&!c.okF&&!E.whyF[c.name])miss.push(c.name+' 家庭版待查證原因');for(const b of c.bias||[])if(!E.bias[b])miss.push(b)}
 for(const o of D.occ)if(!E.occ[o])miss.push(o);
 ok('英文翻譯齊全',!miss.length,miss.join('、'));process.exit(bad?1:0);

@@ -7,9 +7,9 @@ function csv(f){const t=fs.readFileSync(path.join(src,f),'utf8').replace(/^\ufef
   if(c||r.length){r.push(c);rows.push(r)}const h=rows.shift();return rows.filter(x=>x.length==h.length).map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]])))}
 const R=csv('results.csv'),K=csv('cities.csv'),n=Number,r0=x=>Math.round(n(x));
 const cities=K.map(k=>({name:k['城市'],cc:k['國家'],cur:k['貨幣'],fx:n(k['匯率→TWD']),rent:n(k['一房月租(預設)']),rentF:n(k['家庭平均每人房租']),
-  food:n(k['在家飲食'])+n(k['外食']),bills:n(k['交通水電通訊']),med:n(k['醫療自付(每人)']),hh:n(k['支出調查戶量']),src:k['來源'],pos:PL[k['城市']]?.label,bias:PL[k['城市']]?.bias||null,ok:k['狀態']=='已確認',why:k['狀態說明']||''}));
+  food:n(k['在家飲食'])+n(k['外食']),bills:n(k['交通水電通訊']),med:n(k['醫療自付(每人)']),hh:n(k['支出調查戶量']),src:k['來源'],pos:PL[k['城市']]?.label,bias:PL[k['城市']]?.bias||null,ok:k['狀態']=='已確認',why:k['狀態說明']||'',okF:k['狀態_家庭平均']=='已確認',whyF:k['狀態說明_家庭平均']||''}));
 const occ=[...new Set(R.map(r=>r['職業']))],ci=Object.fromEntries(cities.map((c,i)=>[c.name,i]));
-const rows=R.map(r=>[ci[r['城市']],occ.indexOf(r['職業']),n(r['年資']),r0(r['稅前年收(當地)']),r0(r['年工時Z']),...TX.get(r['城市']+r['職業']+r['年資']),+(r['狀態']=='已確認')]);
+const rows=R.map(r=>[ci[r['城市']],occ.indexOf(r['職業']),n(r['年資']),r0(r['稅前年收(當地)']),r0(r['年工時Z']),...TX.get(r['城市']+r['職業']+r['年資']),+(r['狀態']=='已確認'),+(r['狀態_家庭平均']=='已確認')]);
 fs.writeFileSync(path.join(out,'data.js'),'// 由 build.cjs 產生，請勿手改\nwindow.INDEX_DATA='+JSON.stringify({cities,occ,rows}).replace(/\],\[/g,'],\n[').replace(/\},\{/g,'},\n{')+';\n');
 const W=400,H=300,box=(a,b,c,d)=>({type:'MultiPoint',coordinates:[[a,b],[c,b],[a,d],[c,d],[(a+c)/2,b],[(a+c)/2,d]]});
 const P=[['亞洲',geoMercator(),box(99,-1,146,41)],
