@@ -70,7 +70,8 @@ main{gap:48px}
 .rk em{font-weight:500}.rk em.q{background:var(--panel)}.rk.home{background:var(--tint)}.rk.sel{box-shadow:inset 0 0 0 2px var(--p3);background:none;font-weight:400}.rk.sel.home{background:var(--tint)}.rk.sel>span:first-child{font-weight:700}
 .tap{margin:0 8px 12px}.read a{white-space:nowrap}.rk.hd>span{font-size:14px}.rk.hd .n{white-space:nowrap}.rk.hd{min-height:0;cursor:default;color:var(--mut);padding-bottom:8px;align-items:end;line-height:1.35}.rk.hd:hover{background:none}.rk.hd>span:first-child{padding-left:calc(1.5em + 8px)}.rk.hd .w{grid-column:2/4;text-align:right}
 .cut{font-size:14px;color:var(--n2);font-weight:700;max-width:none;margin:8px 8px 4px;padding-top:8px;border-top:1px solid var(--line)}.read{margin:20px 8px 2px;font-size:15px}.read~.mut{margin-left:8px}a{color:var(--p3);text-underline-offset:3px}
-aside{border:0;padding:24px;background:var(--panel);border-radius:10px}aside h2{font-size:22px;margin-bottom:16px}aside h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:24px 0 8px}aside h3 .mut{font-weight:400}
+aside{border:0;padding:24px;background:var(--panel);border-radius:10px}aside h2{font-size:22px;margin-bottom:16px}aside h3{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 8px}aside h3 .mut{font-weight:400}
+#cur{flex:none;min-height:44px;max-width:62%;border:1px solid var(--edge);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 8px;font:inherit;font-size:14px;font-weight:400}
 .two{gap:20px;margin:0}.two b{font-weight:500}.two strong{font-size:40px;margin:2px 0 4px}.two strong small{font-size:16px;font-weight:500;margin-left:3px}.warn{background:var(--bg);margin:16px 0 0}
 .lg{display:flex;align-items:center;gap:6px;font-size:14px;margin:0 0 10px}.lg i{width:14px;height:11px;border-radius:2px}.lg i.b{margin-left:14px}.lg .a,.cmp div:nth-of-type(1) i{background:light-dark(#a3a3a3,#7d7d7d);opacity:1}.lg .b,.cmp div:nth-of-type(2) i,.cmp.one div:nth-of-type(1) i{background:var(--p3)}
 .cmp{margin-bottom:12px;font-variant-numeric:tabular-nums}.cmp.end{border-top:1px solid var(--edge);padding-top:12px;font-weight:700}
@@ -121,7 +122,9 @@ const D=INDEX_DATA,C=D.cities,$=i=>document.getElementById(i),ix=n=>C.findIndex(
 const E=INDEX_EN;let en=false;const L=(z,e)=>en?e:z,cn=c=>en?E.city[C[c].name]||C[c].name:C[c].name,on=o=>en?E.occ[D.occ[o]]||D.occ[o]:D.occ[o],bt=t=>en?E.bias[t]||t:t,sep=()=>L('：',': '),fin=()=>L('。','.');
 const NAMES={TW:'臺灣',UK:'英國',AU:'澳洲',JP:'日本',NL:'荷蘭',US:'美國',CA:'加拿大',DE:'德國',KR:'韓國',NZ:'紐西蘭',SG:'新加坡'};
 const AP='近似值';
-const S={occ:D.occ.indexOf('會計'),yr:5,ver:'s',view:'rank',lang:'zh',home:ix('臺北'),sel:-1,pay:0,spread:true,offers:{},rents:{}};
+// 比較表可換的貨幣：匯率取自計算模型（1 單位當地幣＝多少新臺幣）
+const CUR={TWD:'新臺幣',GBP:'英鎊',EUR:'歐元',USD:'美元',CAD:'加幣',AUD:'澳幣',NZD:'紐幣',JPY:'日圓',KRW:'韓元',SGD:'新加坡幣'},FX=Object.fromEntries(C.map(c=>[c.cur,c.fx])),cu=k=>L(CUR[k]||k,E.cur[k]||k);
+const S={occ:D.occ.indexOf('會計'),yr:5,ver:'s',view:'rank',lang:'zh',home:ix('臺北'),sel:-1,cur:'TWD',pay:0,spread:true,offers:{},rents:{}};
 const VIEWS=[['rank','排名','Ranking'],['map','地圖','Map'],['why','收入與花費','Income and costs'],['all','所有職業','All jobs']];
 const idx=new Map(D.rows.map(r=>[r[0]+'|'+r[1]+'|'+r[2],r]));
 // 稅前年薪：該城市自填 > 現居地自填 > 按現居地比例調整 > 官方統計的典型薪資
@@ -164,18 +167,21 @@ function drawWhy(){const v=$('sc'),W=v.clientWidth,H=v.clientHeight;if(!W)return
 function drawAll(){const T=D.occ.map((n,o)=>({n,o,r:C.map((_,c)=>calc(c,o))})),avg=a=>{a=a.filter(Boolean);return a.reduce((s,r)=>s+r.s,0)/a.length};
  const cs=C.map((_,c)=>c).sort((a,b)=>avg(T.map(t=>t.r[b]))-avg(T.map(t=>t.r[a])));T.sort((a,b)=>avg(b.r)-avg(a.r));
  $('mx').innerHTML=`<thead><tr><th></th>${cs.map(c=>`<th>${cn(c)}</th>`).join('')}</tr></thead><tbody>`+T.map(t=>`<tr><th>${on(t.o)}</th>${cs.map(c=>{const r=t.r[c];return`<td>${r?`<button class="cell${c==S.sel&&t.o==S.occ?' sel':''}" data-c="${c}" data-o="${t.o}" aria-label="${cn(c)} ${on(t.o)} ${num(r.s)}" style="${col(r.s)}">${num(r.s)}</button>`:`<span class="mut">${L('無','n/a')}</span>`}</td>`}).join('')}</tr>`).join('')+'</tbody>'}
+// 比較表用到的匯率；兩個城市都用所選貨幣時不顯示
+function rate(){const k=[...new Set([C[S.home].cur,C[S.sel].cur])].filter(k=>k!=S.cur);
+ return k.length?`<p class="mut">${L('匯率：','Exchange rate: ')}${k.map(k=>{const v=FX[k]/FX[S.cur],u=v<.1?1000:1;return`${int(u)} ${k} = ${(v*u).toLocaleString('en-US',{maximumSignificantDigits:4})} ${S.cur}`}).join(L('，','; '))}${fin()}${L('換貨幣不影響分數。',' Changing the currency does not affect the score.')}</p>`:''}
 function drawSide(full){const a=calc(S.home,S.occ),b=calc(S.sel,S.occ),A=cn(S.home),B=cn(S.sel),e=$('o1');
  $('adj').hidden=!a||!b;if(!a||!b){$('ctl').innerHTML=$('o2').innerHTML=$('o3').innerHTML='';e.innerHTML=`<h2>${L(`${b?A:B}沒有${on(S.occ)}的資料`,`No ${on(S.occ).toLowerCase()} data for ${b?A:B}`)}</h2><p>${L('官方薪資調查不含公立教師。請換一個城市或職業。','The official pay survey leaves out public school teachers. Pick another city or job.')}</p>`;return}
- const same=S.home==S.sel,M=(r,k)=>r[k]*r.fx/12,rows=[[L('稅前月薪','Gross pay'),'g'],[L('稅和強制扣款','Tax, deductions'),'tax'],[L('房租','Rent'),'rent'],[L('飲食','Food'),'food'],[L('交通水電通訊','Transport, bills'),'bills'],[L('醫療自付','Medical'),'med']],mx=Math.max(M(a,'g'),M(b,'g')),left=r=>(r.X-r.Y)*r.fx/12;
+ const same=S.home==S.sel,tw=FX[S.cur],M=(r,k)=>r[k]*r.fx/tw/12,rows=[[L('稅前月薪','Gross pay'),'g'],[L('稅和強制扣款','Tax, deductions'),'tax'],[L('房租','Rent'),'rent'],[L('飲食','Food'),'food'],[L('交通水電通訊','Transport, bills'),'bills'],[L('醫療自付','Medical'),'med']],mx=Math.max(M(a,'g'),M(b,'g')),left=r=>(r.X-r.Y)*r.fx/tw/12;
  const bar=(v,t=int(v))=>`<div><i style="width:${Math.max(0,v)/mx*62}%"></i>${t}</div>`;
  const kb=biasOf(S.sel),q=C[S.sel];
  const cell=(r,n,m)=>`<div><b>${n}${m?L('（自填）',' (my figures)'):''}</b><strong>${num(r.s)}<small>${L('分','')}</small></strong><span class="mut">${mon(r.m)}</span></div>`;
  e.innerHTML=`<h2>${same?L(B+'的錢花在哪裡','Where the money goes in '+B):L(`${A}和${B}比一比`,`${A} and ${B} compared`)}</h2><div class="two">${cell(a,A)}${same?'':cell(b,B,S.offers[S.sel]||rk(S.sel)in S.rents)}</div>${kb?`<p class="warn">${kb[0]==AP?L(`${B}的分數是近似值`,`The ${B} score is approximate`):L(`${B}的分數${kb[0]}`,`The ${B} score is ${bt(kb[0]).toLowerCase()}`)}${L('：','. ')}${bt(kb[1])}${fin()}</p>`:''}`;
  $('adj').firstElementChild.textContent=L(`換成我在${B}的薪資或房租`,`Use my own pay or rent in ${B}`);
  if(full)controls();sync();
- $('o2').innerHTML=`<h3>${L('每個月的錢','Money each month')}<span class="mut">${L('新臺幣元','New Taiwan dollars')}</span></h3>${same?'':`<p class="lg"><i class="a"></i>${A}<i class="b"></i>${B}</p>`}`+
+ $('o2').innerHTML=`<h3>${L('每個月的錢','Money each month')}<select id="cur" aria-label="${L('用哪一種貨幣顯示','Show amounts in')}">${Object.keys(FX).map(k=>`<option value="${k}"${k==S.cur?' selected':''}>${L(`${cu(k)} ${k}`,`${k}, ${cu(k)}`)}</option>`).join('')}</select></h3>${same?'':`<p class="lg"><i class="a"></i>${A}<i class="b"></i>${B}</p>`}`+
  rows.map(([n,k])=>`<div class="cmp${same?' one':''}"><span>${n}</span>${bar(M(a,k))}${same?'':bar(M(b,k))}</div>`).join('')+
- `<div class="cmp end${same?' one':''}"><span>${L('月底剩下','Left over')}</span>${bar(left(a))}${same?'':bar(left(b))}</div>`;
+ `<div class="cmp end${same?' one':''}"><span>${L('月底剩下','Left over')}</span>${bar(left(a))}${same?'':bar(left(b))}</div>`+rate();
  $('o3').innerHTML=`<p class="mut">${L(`年工時：${A} ${int(a.z)} 小時${same?'':`，${B} ${int(b.z)} 小時`}。工時越長，分數會往下調；月底剩下的金額沒有調整。稅按 2026 年單身、無扶養計算。`,`Hours worked a year: ${A} ${int(a.z)}${same?'':`, ${B} ${int(b.z)}`}. Longer hours lower the score. The amount left over is not adjusted. Tax uses 2026 rules for a single person with no dependants.`)}</p>
  <p class="mut"><strong>${okRow(S.sel,S.occ)?L('已確認：','Confirmed: '):L('待查證：','To be verified: ')}</strong>${okRow(S.sel,S.occ)?L('算分用到的數字都對過官方原檔。','every figure behind the score was checked against the official source.'):S.ver=='r'?L('房間月租多數不是官方統計。月租常含水電網路，這裡沒有另外扣掉，所以分數偏保守。','most room rents are not official statistics. They often include bills, which are not taken off here, so the score is on the cautious side.'):(S.ver=='f'?q.okF:q.ok)?L('生活費已對過官方原檔，薪資或工時用了非官方或推估的數字。','living costs were checked against official sources, but pay or hours use an unofficial or estimated figure.'):(S.ver=='f'&&q.ok?L(q.whyF,E.whyF[q.name]||q.whyF):L(q.why,E.why?.[q.name]||q.why))+fin()}</p><details class="mut"><summary>${L(`${B}生活費的資料來源`,`Sources for living costs in ${B}`)}</summary>${((S.ver=='r'?L('分租房間月租：','Room rent: ')+L(q.srcR,E.srcR[q.name]||q.srcR)+L('。其他：','. Other: '):'')+(en?E.src[q.name]||q.src:q.src)).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</details>`;}
 // 控制項只在換城市時重建，拖曳或打字時不動它，否則會失去焦點
@@ -231,7 +237,7 @@ $('main').firstElementChild.addEventListener('pointerleave',()=>tip.style.displa
 const setPay=(c,v)=>{v=parse(v);if(c==S.home)S.pay=v;else if(v)S.offers[c]=v;else delete S.offers[c];live()},setRent=(c,v)=>{if(blank(v))delete S.rents[rk(c)];else S.rents[rk(c)]=parse(v);live()};
 document.addEventListener('input',e=>{const t=e.target,v=t.value,b=base(S.sel);if(t.id=='pay')setPay(S.home,v);else if(t.id=='offer')setPay(S.sel,v);else if(t.id=='myrent')setRent(S.home,v);else if(t.id=='rentn')setRent(S.sel,v);
  else if(t.id=='rent')setRent(S.sel,v==100?'':String(Math.round(b*v/100)));else if(t.dataset.p)setPay(+t.dataset.p,v);else if(t.dataset.r)setRent(+t.dataset.r,v)});
-$('side').addEventListener('click',e=>{if(e.target.id=='rst'){setRent(S.sel,'');$('rentn').focus()}});$('bulk').addEventListener('toggle',bulk);
+$('side').addEventListener('change',e=>{if(e.target.id=='cur'){S.cur=e.target.value;draw();$('cur').focus()}});$('side').addEventListener('click',e=>{if(e.target.id=='rst'){setRent(S.sel,'');$('rentn').focus()}});$('bulk').addEventListener('toggle',bulk);
 $('mine').addEventListener('click',()=>{const p=$('pay-panel');p.hidden=!p.hidden;$('mine').setAttribute('aria-expanded',!p.hidden);if(!p.hidden)$('pay').focus()});
 $('back').addEventListener('click',()=>{const e=$('v-'+S.view).querySelector(`[data-c="${S.sel}"]`);e?.scrollIntoView({block:'center'});e?.focus({preventScroll:true})});
 document.addEventListener('click',e=>{if(e.target.closest('a[href="#how"]')){e.preventDefault();$('how').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
@@ -241,7 +247,7 @@ document.addEventListener('focusout',()=>setTimeout(fill));
 const ro=new ResizeObserver(()=>{if(S.view=='why')drawWhy()});ro.observe($('sc'));addEventListener('resize',fit);document.fonts?.ready.then(fit);
 addEventListener('claude:export',e=>e.detail.setRows('#mx',D.rows.filter(r=>r[2]==S.yr).map(r=>({[L('城市','City')]:cn(r[0]),[L('職業','Job')]:on(r[1]),[L('年資','Years')]:r[2],[L('分數','Score')]:num(calc(r[0],r[1]).s)}))));
 let sv={};try{sv=JSON.parse(localStorage.getItem('wage-index-v2'))||{};delete sv.view}catch{}
-const ok={spread:v=>typeof v=='boolean',lang:v=>['zh','en'].includes(v),occ:v=>D.occ[v],yr:v=>[3,5,10].includes(v),ver:v=>'sfpr'.includes(v),view:v=>VIEWS.some(x=>x[0]==v),home:v=>C[v],sel:v=>C[v]};
+const ok={spread:v=>typeof v=='boolean',lang:v=>['zh','en'].includes(v),occ:v=>D.occ[v],yr:v=>[3,5,10].includes(v),ver:v=>'sfpr'.includes(v),view:v=>VIEWS.some(x=>x[0]==v),cur:v=>v in FX,home:v=>C[v],sel:v=>C[v]};
 const boot=d=>{const o={...sv,...d};for(const k in ok)if(o[k]!=null&&ok[k](o[k]))S[k]=o[k];if(d?.pay>0)S.pay=d.pay;if(d?.offers)S.offers=d.offers;if(d?.rents)S.rents=d.rents;read();if(S.pay||Object.keys(S.offers).length||Object.keys(S.rents).length){$('pay-panel').hidden=false;$('mine').setAttribute('aria-expanded',true)}speak();draw()};
 window.claude?.hot?.snapshot(()=>({...S}));window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }</script></body></html>
