@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><title>跨國薪資生活指數</title>
+<html lang="en"><head><meta charset="utf-8"><title>Global pay and living cost index</title>
+<meta name="description" content="For the same job and experience, which city lets you save? Compare pay after tax and living costs for 17 jobs in 22 cities.">
+<meta property="og:type" content="website"><meta property="og:title" content="Global pay and living cost index"><meta property="og:description" content="For the same job and experience, which city lets you save? Compare pay after tax and living costs for 17 jobs in 22 cities.">
 <meta name="claude:search" content="跨國薪資與工作地生活費的互動比較，有中文和英文兩版。在黃色標題區選職業、年資、居住城市和生活情境，下方直接看哪個城市存得下錢，可切換排名、地圖、收入與花費圖和所有職業的表格，點城市看每月的錢花在哪裡，也能換成自己的薪資和房租。Bilingual pay and living cost index with a ranked bar list, maps and city comparison.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900&display=swap">
@@ -124,7 +126,7 @@ const NAMES={TW:'臺灣',UK:'英國',AU:'澳洲',JP:'日本',NL:'荷蘭',US:'美
 const AP='近似值';
 // 比較表可換的貨幣：匯率取自計算模型（1 單位當地幣＝多少新臺幣）
 const CUR={TWD:'新臺幣',GBP:'英鎊',EUR:'歐元',USD:'美元',CAD:'加幣',AUD:'澳幣',NZD:'紐幣',JPY:'日圓',KRW:'韓元',SGD:'新加坡幣'},FX=Object.fromEntries(C.map(c=>[c.cur,c.fx])),cu=k=>L(CUR[k]||k,E.cur[k]||k);
-const S={occ:D.occ.indexOf('會計'),yr:5,ver:'r',view:'rank',lang:'zh',home:ix('臺北'),sel:-1,cur:'TWD',pay:0,spread:true,offers:{},rents:{}};
+const S={occ:D.occ.indexOf('會計'),yr:5,ver:'r',view:'rank',lang:'en',home:ix('臺北'),sel:-1,cur:'TWD',pay:0,spread:true,offers:{},rents:{}};
 const VIEWS=[['rank','排名','Ranking'],['map','地圖','Map'],['why','收入與花費','Income and costs'],['all','所有職業','All jobs']];
 const idx=new Map(D.rows.map(r=>[r[0]+'|'+r[1]+'|'+r[2],r]));
 // 稅前年薪：該城市自填 > 現居地自填 > 按現居地比例調整 > 官方統計的典型薪資
@@ -216,8 +218,8 @@ function ans(){const Q=list(S.occ),t=Q[0],z=Q[Q.length-1],i=Q.findIndex(r=>r.c==
  $('ans3').textContent=okRow(t.c,S.occ)?'':L(`${T}還有數字待查證，名次可能會變。`,`Some figures for ${T} are still to be verified, so the ranking may change.`);
  $('ans2').textContent=en?`You ${u(t.m)} of local living costs a year there. In ${Z}, last of ${Q.length}, you ${u(z.m)}. `+(!r?`There is no data for this job in ${h}.`:i&&i<Q.length-1?`In ${h}, where you live, you ${u(r.m)}, which ranks ${i+1}.`:'')
  :`每年${v(t.m)}的工作地生活費。${Z}在 ${Q.length} 個城市裡排最後，${v(z.m)}。`+(!r?`${h}沒有這個職業的資料。`:i&&i<Q.length-1?`你住的${h}排第 ${i+1}，${v(r.m)}。`:'')}
-// 切換語言：中文原文留在 HTML，英文在 i18n-en.js
-const ZH={title:document.title};for(const e of document.querySelectorAll('[data-i]'))ZH[e.dataset.i]=e.innerHTML;
+// 切換語言：預設英文；中文原文留在 HTML，英文在 i18n-en.js
+const ZH={title:'跨國薪資生活指數'};for(const e of document.querySelectorAll('[data-i]'))ZH[e.dataset.i]=e.innerHTML;
 function speak(){en=S.lang=='en';document.documentElement.lang=en?'en':'zh-Hant';const T=en?E.page:ZH;document.title=T.title;for(const e of document.querySelectorAll('[data-i]'))e.innerHTML=(T[e.dataset.i]??ZH[e.dataset.i]).replace('{n}',int(D.rows.length)).replace('{k}',int(D.rows.filter(r=>r[7]).length)).replace('{f}',int(D.rows.filter(r=>r[8]).length)).replace('{s}',int(D.rows.filter(r=>r[9]).length));
  for(const b of $('lang').children)b.setAttribute('aria-pressed',b.dataset.g==S.lang);
  $('occ').innerHTML=D.occ.map((n,i)=>`<option value="${i}">${on(i)}</option>`).join('');$('home').innerHTML=C.map((c,i)=>{const k=L(NAMES,E.country)[c.cc];return`<option value="${i}">${k==cn(i)?k:L(`${k} ${cn(i)}`,`${cn(i)}, ${k}`)}</option>`}).join('');
@@ -225,11 +227,11 @@ function speak(){en=S.lang=='en';document.documentElement.lang=en?'en':'zh-Hant'
 function draw(){if(!C[S.sel])S.sel=list(S.occ).find(r=>r.c!=S.home).c;$('swipe').hidden=S.view!='all';for(const[v]of VIEWS)$('v-'+v).hidden=v!=S.view;$('key').hidden=S.view=='rank'&&innerWidth>600;$('star').hidden=!['map','rank'].includes(S.view);$('main').className=S.view=='all'?'wide':'v-'+S.view;
  $('view').innerHTML=VIEWS.map(([v,z,e])=>`<button data-v="${v}" aria-pressed="${v==S.view}">${L(z,e)}</button>`).join('');
  VIEW();ans();payUI();drawSide(1);bulk();fill();
- $('occ').value=S.occ;$('yr').value=S.yr;$('ver').value=S.ver;$('home').value=S.home;fit();try{localStorage.setItem('wage-index-v3',JSON.stringify({...S,view:undefined,pay:undefined,offers:undefined,rents:undefined}))}catch{}}
+ $('occ').value=S.occ;$('yr').value=S.yr;$('ver').value=S.ver;$('home').value=S.home;fit();try{localStorage.setItem('wage-index-v4',JSON.stringify({...S,view:undefined,pay:undefined,offers:undefined,rents:undefined}))}catch{}}
 // 標題裡的選單寬度跟著選到的字走
 const cv=document.createElement('canvas').getContext('2d');function fit(){for(const i of['occ','yr']){const e=$(i),s=getComputedStyle(e);cv.font=`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;e.style.width=cv.measureText(e.selectedOptions[0].text).width+parseFloat(s.fontSize)*.95+'px'}}
 for(const i of['occ','yr','ver','home'])$(i).addEventListener('change',e=>{S[i]=i=='ver'?e.target.value:+e.target.value;if(i=='home'){S.pay=0;delete S.offers[S.home]}if(i=='occ')S.offers={};draw()});
-const tag=()=>history.replaceState(null,'','#'+S.view+(en?'-en':'')),read=()=>{const[,v,g]=location.hash.match(/^#([a-z]+)(-en)?$/)||[];if(!VIEWS.some(x=>x[0]==v))return false;S.view=v;S.lang=g?'en':'zh';return true};
+const tag=()=>history.replaceState(null,'','#'+S.view+(en?'-en':'-zh')),read=()=>{const[,v,g]=location.hash.match(/^#([a-z]+)(-en|-zh)?$/)||[];if(!VIEWS.some(x=>x[0]==v))return false;S.view=v;if(g)S.lang=g.slice(1);return true};
 $('lang').addEventListener('click',e=>{const g=e.target.dataset.g;if(g&&g!=S.lang){S.lang=g;speak();draw();tag()}});
 $('view').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){S.view=v;draw();tag();$('view').querySelector(`[data-v=${v}]`).focus()}});addEventListener('hashchange',()=>{if(read()){speak();draw()}});
 const pick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.sel=+b.dataset.c;if(b.dataset.o&&+b.dataset.o!=S.occ){S.occ=+b.dataset.o;S.offers={}}tip.style.display='none';draw();$('v-'+S.view).querySelector(`[data-c="${S.sel}"]${b.dataset.o?`[data-o="${S.occ}"]`:''}`)?.focus({preventScroll:true});if($('side').getBoundingClientRect().top>innerHeight*.8)$('side').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
@@ -250,7 +252,7 @@ $('clear').addEventListener('click',()=>{S.pay=0;S.offers={};S.rents={};draw();$
 document.addEventListener('focusout',()=>setTimeout(fill));
 const ro=new ResizeObserver(()=>{if(S.view=='why')drawWhy()});ro.observe($('sc'));addEventListener('resize',fit);document.fonts?.ready.then(fit);
 addEventListener('claude:export',e=>e.detail.setRows('#mx',D.rows.filter(r=>r[2]==S.yr).map(r=>({[L('城市','City')]:cn(r[0]),[L('職業','Job')]:on(r[1]),[L('年資','Years')]:r[2],[L('分數','Score')]:num(calc(r[0],r[1]).s)}))));
-let sv={};try{sv=JSON.parse(localStorage.getItem('wage-index-v3'))||{};delete sv.view}catch{}
+let sv={};try{sv=JSON.parse(localStorage.getItem('wage-index-v4'))||{};delete sv.view}catch{}
 const ok={spread:v=>typeof v=='boolean',lang:v=>['zh','en'].includes(v),occ:v=>D.occ[v],yr:v=>[3,5,10].includes(v),ver:v=>'sfpr'.includes(v),view:v=>VIEWS.some(x=>x[0]==v),cur:v=>v in FX,home:v=>C[v],sel:v=>C[v]};
 const boot=d=>{const o={...sv,...d};for(const k in ok)if(o[k]!=null&&ok[k](o[k]))S[k]=o[k];if(d?.pay>0)S.pay=d.pay;if(d?.offers)S.offers=d.offers;if(d?.rents)S.rents=d.rents;read();if(S.pay||Object.keys(S.offers).length||Object.keys(S.rents).length){$('pay-panel').hidden=false;$('mine').setAttribute('aria-expanded',true)}speak();draw()};
 window.claude?.hot?.snapshot(()=>({...S}));window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);

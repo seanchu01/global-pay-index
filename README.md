@@ -1,55 +1,55 @@
-# 跨國薪資與工作地生活費指數
+# Global pay and local living cost index
 
-[English](README.en.md)
+[中文版 README](README.zh-TW.md)
 
-同一個職業、同樣的年資，在哪個城市存得下錢？這個專案以官方統計為主，比較 11 國 22 個城市、17 種職業，扣掉稅、強制扣款和當地生活費後，一年能存幾個月的生活費。
+For the same job and the same experience, which city lets you save? This project uses mostly official statistics to compare 17 jobs in 22 cities across 11 countries. It takes gross pay, subtracts tax, mandatory deductions and local living costs, and shows how many months of living costs a person could save in a year.
 
-![排名畫面](docs/screenshot.png)
+![Ranking view](docs/screenshot-en.png)
 
-## 分數怎麼算
+## How the score works
 
-- **0 分**：收入剛好付完一年的工作地生活費。負分表示入不敷出。
-- **5 分**：每年多存 12 個月的工作地生活費，收入約是生活費的兩倍。
-- **±10 分**：理論上的兩端。
+- **0**: income just covers a year of living costs in the city where you work. Below zero, it falls short.
+- **5**: you save 12 months of local living costs a year. Income is about twice the cost of living.
+- **±10**: the theoretical limits.
 
 ```
-結餘比 m ＝ 12 ×（稅後年收 × 1,800 ÷ 年工時 − 工作地年生活費）÷ 工作地年生活費
-分數     ＝ 10m ÷（|m| ＋ 12）
+surplus m = 12 × (after-tax pay × 1,800 ÷ hours worked − living cost) ÷ living cost   (all per year)
+score     = 10m ÷ (|m| + 12)
 ```
 
-生活費包含房租、飲食、交通水電通訊和醫療自付。主分數假設單身、分租一個房間，房租多數來自民間平台的公開報告。另有三個版本：「整間一房」、「家庭平均」和「強制退休金算收入」。
+Living costs cover rent, food, transport, utilities, communications and out-of-pocket medical spending. The main score assumes a single person renting one room in a shared home, with rents mostly from reports published by private platforms. Three other versions assume a one-bedroom flat, use a household average, and count forced pension contributions as income.
 
-## 資料可信度
+## How far to trust it
 
-每一筆都標「已確認」或「待查證」。已確認指算分用到的每個數字都對過官方原檔；只有分租房間的月租可以用具名平台公開的統計報告。講的是來源，不是準確度。各版本的房租來源不同，所以分開標。判定標準、來源和驗證方式在[資料來源與驗證紀錄](docs/sources-and-verification.md)，已知問題在 [flags.md](model/flags.md)。
+Each row is marked confirmed or to be verified. Confirmed means every figure behind the score was checked against the official source, except that room rents may come from a named platform’s published report. It describes the source, not accuracy. The versions use different rent sources, so each has its own status. The criteria, sources and checks are in the [verification log](docs/sources-and-verification.md), and known issues are in [flags.md](model/flags.md). Both are in Chinese.
 
-這些數字適合比較與討論，不能當成稅務、移民或求職建議。
+Use the figures for comparison and discussion, not as tax, immigration or career advice.
 
-## 使用
+## Use it
 
-直接用瀏覽器打開 `web/index.html` 就能看，不需要安裝。你填的薪資和房租只在瀏覽器裡計算，不會送出。
+Open `web/index.html` in a browser. Nothing to install. Pay and rent that you type stay in your browser. The page opens in English, with a switch to Chinese in the top corner.
 
-要修改數據時，需要 Python 3 和 Node.js 20 以上：
+To change the data you need Python 3 and Node.js 20 or later:
 
 ```
 npm install
-npm run build    # 重跑模型並更新網頁數據
-npm run check    # 核對模型、稅制和網頁一致
+npm run build    # rerun the model and update the page data
+npm run check    # check that the model, tax rules and page agree
 ```
 
-| 資料夾 | 內容 |
+| Folder | Contents |
 |---|---|
-| `model/` | 計算模型 `model.py`，以及它輸出的 CSV |
-| `web/` | 網頁。`data.js` 和 `map.js` 是自動產生的，不要手改 |
-| `tools/` | 產生網頁數據與核對的程式，城市座標和偏誤標記在 `places.json` |
-| `docs/` | 來源與驗證紀錄 |
+| `model/` | The model, `model.py`, and the CSV files it writes |
+| `web/` | The page. `data.js` and `map.js` are generated, so do not edit them by hand |
+| `tools/` | Scripts that build and check the page data. City coordinates and bias tags are in `places.json` |
+| `docs/` | Sources and verification log |
 
-## 一起補資料
+## Add your country
 
-不會寫程式也能幫忙：開一個 Issue，選「新增城市或國家」或「更正數字」，照表填上數字和官方來源網址就好。要直接改程式請看[貢獻指南](CONTRIBUTING.md)。
+You do not need to code. Open an issue, choose the form for a new city or a correction, and fill in the numbers with links to official sources. English is fine. To change the code, see the [contributing guide](CONTRIBUTING.md).
 
-## 授權
+## Licence
 
-程式採 [MIT](LICENSE)。整理後的數據和文件採 [CC BY 4.0](LICENSE-DATA)，包括 `model/` 的 CSV 和 `flags.md`、`web/data.js`，以及 `docs/`。使用數據時請註明出處「global-pay-index」、附上這個 repo 的連結，並說明有沒有修改。
+Code is under the [MIT licence](LICENSE). The compiled data and documentation are under [CC BY 4.0](LICENSE-DATA): the CSV files and `flags.md` in `model/`, `web/data.js`, and `docs/`. When you use the data, credit "global-pay-index", link to this repository, and say whether you changed anything.
 
-地圖外框來自 [Natural Earth](https://www.naturalearthdata.com/)，屬公有領域。各國原始統計的權利屬於發布機關，本專案只收錄整理後的數字，沒有收錄原始檔案。
+Map outlines come from [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain. Rights to the original statistics belong to the agencies that publish them. This repository holds compiled figures, not the original files.
