@@ -74,7 +74,7 @@ src:{
 奧克蘭:'Stats NZ HES 2022/23 for Auckland, adjusted by CPI to 2026 Q3 (eating-out share and energy are national); rent: MBIE bonds Apr–Sep 2026, one-bedroom flat, geometric mean of $489 a week; shared-household rent: MBIE bonds Jul–Oct 2026 median ÷ 3; medical: same survey, adjusted by CPI',
 新加坡:'Department of Statistics HES 2023, adjusted by CPI to Oct 2026; rent: URA 2026 Q3 private leases, median S$5.53 per square foot × 50 m²; shared-household rent: HDB 2026 Q3 median for a 4-room flat ÷ 3.1 people; medical: same survey, adjusted by CPI'},
 page:{
-title:'Global pay and living cost index, new version',h1a:', ',h1b:' of experience:',h1c:'which city lets you save?',y3:'3 years',y5:'5 years',y10:'10 years',
+title:'Global pay and living cost index',h1a:', ',h1b:' of experience:',h1c:'which city lets you save?',y3:'3 years',y5:'5 years',y10:'10 years',
 ver:'Assume I am',vs:'single, renting a one-bedroom',vr:'single, renting one room',vf:'sharing rent with family (household average)',vp:'renting one room, counting forced pension as income',back:'Back to the city list',swipe:'Swipe sideways to see more cities.',home:'I live in',
 whynote:'Higher means more income, further right means a more expensive city. The angle sets the score, so a high-paying city can still score low. Income is adjusted to a 1,800-hour working year. Amounts are in thousands of New Taiwan dollars.',
 payl:'My gross pay a year, bonuses included',spreadl:'Adjust pay in other cities by the same ratio',
