@@ -19,6 +19,10 @@ score     = 10m ÷ (|m| + 12)
 
 Living costs cover rent, food, transport, utilities, communications and out-of-pocket medical spending. The main score assumes a single person renting one room in a shared home, with rents mostly from reports published by private platforms. Three other versions assume a one-bedroom flat, use a household average, and count forced pension contributions as income.
 
+## What the years mean
+
+Most official pay data is not split by experience, so the years are mostly estimates. In the UK and the Netherlands, for example, “5 years” means median pay for the job, not people with exactly five years behind them. UK, Netherlands, US and Germany: 3, 5 and 10 years stand for the 25th, 50th and 75th percentiles of pay in the same job. Canada uses the median and the midpoints of the ranges around it, New Zealand uses published pay ranges, and Taiwan and Singapore use age groups. All of these are approximations. Australia publishes only averages, so all three levels are the same. Only Japan and South Korea group pay by years worked. Teachers, and nurses in some cities, use a pay scale where one is available.
+
 ## How far to trust it
 
 Each row is marked confirmed or to be verified. Confirmed means every figure behind the score was checked against the official source, except that room rents may come from a named platform’s published report. It describes the source, not accuracy. The versions use different rent sources, so each has its own status. The criteria, sources and checks are in the [verification log](docs/sources-and-verification.md), and known issues are in [flags.md](model/flags.md). Both are in Chinese.

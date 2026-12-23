@@ -1296,7 +1296,7 @@ for city in ("東京", "大阪", "熊本"):
         add(city, "教師", y, m * 12 + m * bonus, 55.1, 60, "jp_teacher", tsrc, tst, extra=dict(ex, m=m),
             note="決策15：TALIS 2024 學期週55.1h × 約40學期週（假期不計），跟英澳臺一致")
 
-# ===== 3f. 荷蘭（D21：CBS 86355NED 2025 時薪 P25/P50/P75 × 全職年有給工時 ×（1+假期8%+年終））=====
+# ===== 3f. 荷蘭（D21：CBS 86355NED 2025 時薪 P25/P50/P75 × 全職年上班工時（扣休假，2026-12-24 修正）×（1+假期8%+年終））=====
 # 2025→2026 指數化：CBS cao-lonen 2026 Q3 年增率（依產業）：zorg 3.8%、bouw 5.0%、vervoer 3.7%、ICT 3.1%
 NL_IDX = dict(zorg=1.038, bouw=1.050, vervoer=1.037, ict=1.031, all=1.041)   # all：85663NED 全部 CAO 2026 Q3 時薪年增 4.1%
 NL_OCC = {
@@ -1340,7 +1340,10 @@ for city in ("阿姆斯特丹", "鹿特丹"):
     for occ, (pcts, idx, hrs, eoy, fund, R, S, src, note) in NL_OCC.items():
         for y, w in zip(YEARS, pcts):
             hol = 0.0833 if occ == "護理師" else 0.08   # 醫院 CAO 假期津貼 8.33%，依實際協約
-            L = w * NL_IDX[idx] * hrs * (1 + hol + eoy)
+            # 2026-12-24 修正（審查_資料完整度 14.18）：CBS 86355NED 的時薪分母「exclusief overwerkuren en verlofuren in verband
+            #   met vakantie en algemeen erkende feestdagen」（不含休假與國定假日時數），所以只能乘實際上班時數：
+            #   全年有給工時 hrs − 休假天數 S × 每日工時 R/5。修正前：L = w * NL_IDX[idx] * hrs * (1 + hol + eoy)（假期時數重複計薪）
+            L = w * NL_IDX[idx] * (hrs - S * R / 5) * (1 + hol + eoy)
             add(city, occ, y, L, R, S, "nl_" + fund, src, "待查證" if occ in ("水電工", "資料分析師") else "已確認",
                 note="年資=P25/P50/P75；全國值；" + note)
     # 教師：CAO VO LB 級 4/6/11：2025-11 值 3933／4185／5234（VO-raad 薪資表，2026-12-18 查）×1.012；假期8%＋年終8.33%
@@ -1808,7 +1811,7 @@ FLAGS_STATIC = """
 - **紐約照服員**：稅後收入接近生活成本，分數對房租與交通費假設很敏感。
 - **休士頓教師**：2025-26 年資表已失效（2026-27 起改績效薪 $64k–$101k）；另假設 HISD 不參加社會安全（非官方名單）。
 - **休士頓房租**：外郊高於內郊，圈層不是由內往外遞減。
-- **荷蘭 CBS 時薪 vs CAO／平台**：CBS 分位數（含輪班加給）明顯高於 CAO 底薪與 Indeed（見上表）。
+- **荷蘭 CBS 時薪 vs CAO／平台**：CBS 時薪的分母不含休假與國定假日時數，2026-12-24 起年薪改乘扣掉休假後的上班工時（修正前把假期時數重複計薪，高估 11–18%）。修正後跟 Indeed 的差距都在 20% 以內；剩下的差距主要是 CBS 含輪班加給（ORT），CAO 底薪與 Indeed 不含。
 - **荷蘭水電工**：CBS A000253 在 2020–2025 年數值不公布，改用上層 073 Bouwarbeiders（含粗工、木作），**待查證**。
 - **荷蘭房租**：主分數用 Kamernet 房間月租；整間一房版用 €/m² × 50㎡（假設）；家庭平均版仍用每人 45m²（全國社會住宅租屋者 2022）。
 - **澳洲 5 職業**：EEH DO013 只有平均值，三個年資相同；全國值；已用行業 WPI 調到 2026-Q3；職業是 3 位碼。
