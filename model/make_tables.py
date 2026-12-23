@@ -1,4 +1,4 @@
-# 主分數＝單身版（含工時）；家庭平均版並列（2026-12-18）；退休金當收入版並列（2026-12-22）
+# 主分數＝單身租一個房間（含工時，2026-12-23 起）；整間一房版、家庭平均版、退休金當收入版並列
 import csv
 from collections import OrderedDict
 rows=list(csv.DictReader(open('results.csv',encoding='utf-8-sig')))
@@ -15,11 +15,11 @@ with open('總表_明細.csv','w',encoding='utf-8',newline='') as f:
 piv=OrderedDict()
 for r in rows:
     k=(r['城市'],r['國家'],r['職業'])
-    p=piv.setdefault(k,{'st':set(),'sf':set(),'src':r['主要來源']})
+    p=piv.setdefault(k,{'st':set(),'sf':set(),'so':set(),'src':r['主要來源']})
     y=str(int(float(r['年資'])))
-    p['m'+y]=round(float(r['舒適分數含工時(主分數)']),1); p['p'+y]=round(float(r['舒適分數']),1); p['st'].add(r['狀態']); p['sf'].add(r['狀態_家庭平均']); p['f'+y]=round(float(r['家庭平均 含工時']),1); p['r'+y]=round(float(r['退休金當收入 含工時']),1); p['o'+y]=round(float(r['分租房間 含工時']),1)
+    p['m'+y]=round(float(r['舒適分數含工時(主分數)']),1); p['p'+y]=round(float(r['舒適分數']),1); p['st'].add(r['狀態']); p['sf'].add(r['狀態_家庭平均']); p['f'+y]=round(float(r['家庭平均 含工時']),1); p['r'+y]=round(float(r['退休金當收入 含工時']),1); p['o'+y]=round(float(r['整間一房 含工時']),1); p['so'].add(r['狀態_整間一房'])
 with open('總表_主分數.csv','w',encoding='utf-8',newline='') as f:
-    w=csv.writer(f); w.writerow(['城市','國家','職業','主分數 3年','主分數 5年','主分數 10年','不含工時 3年','不含工時 5年','不含工時 10年','家庭平均版 3年','家庭平均版 5年','家庭平均版 10年','退休金當收入 3年','退休金當收入 5年','退休金當收入 10年','分租房間 3年','分租房間 5年','分租房間 10年','資料狀態','資料狀態_家庭平均','主要來源'])
+    w=csv.writer(f); w.writerow(['城市','國家','職業','主分數 3年','主分數 5年','主分數 10年','不含工時 3年','不含工時 5年','不含工時 10年','家庭平均版 3年','家庭平均版 5年','家庭平均版 10年','退休金當收入 3年','退休金當收入 5年','退休金當收入 10年','整間一房 3年','整間一房 5年','整間一房 10年','資料狀態','資料狀態_家庭平均','資料狀態_整間一房','主要來源'])
     for (c,n,o),p in piv.items():
-        w.writerow([c,n,o,p['m3'],p['m5'],p['m10'],p['p3'],p['p5'],p['p10'],p['f3'],p['f5'],p['f10'],p['r3'],p['r5'],p['r10'],p['o3'],p['o5'],p['o10'],*('待查證' if '待查證' in p[k] else '已確認' for k in ('st','sf')),p['src']])
+        w.writerow([c,n,o,p['m3'],p['m5'],p['m10'],p['p3'],p['p5'],p['p10'],p['f3'],p['f5'],p['f10'],p['r3'],p['r5'],p['r10'],p['o3'],p['o5'],p['o10'],*('待查證' if '待查證' in p[k] else '已確認' for k in ('st','sf','so')),p['src']])
 print(len(rows),len(piv))

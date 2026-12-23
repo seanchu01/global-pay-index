@@ -88,7 +88,7 @@ aside{border:0;padding:24px;background:var(--panel);border-radius:10px}aside h2{
 </head><body>
 <header class="band"><div class="lang seg" id="lang" role="group" aria-label="語言 Language"><button data-g="zh" lang="zh-Hant">中文</button><button data-g="en" lang="en">English</button></div><h1><select id="occ" aria-label="職業 Job"></select><span data-i="h1a">，年資 </span><select id="yr" aria-label="年資 Experience"><option value="3" data-i="y3">3 年</option><option value="5" data-i="y5" selected>5 年</option><option value="10" data-i="y10">10 年</option></select><span data-i="h1b">，</span><br><span data-i="h1c">在哪個城市存得下錢？</span></h1>
 <div class="ask"><label class="pick"><span data-i="home">我現在住</span> <select id="home"></select></label>
-<label class="pick"><span data-i="ver">假設我是</span> <select id="ver"><option value="r" data-i="vr">單身，分租一個房間</option><option value="s" data-i="vs">單身，自己租一房</option><option value="f" data-i="vf">跟家人分攤房租（家庭平均）</option><option value="p" data-i="vp">單身，強制退休金也算收入</option></select></label>
+<label class="pick"><span data-i="ver">假設我是</span> <select id="ver"><option value="r" data-i="vr">單身，分租一個房間</option><option value="s" data-i="vs">單身，自己租一房</option><option value="f" data-i="vf">跟家人分攤房租（家庭平均）</option><option value="p" data-i="vp">分租一個房間，強制退休金也算收入</option></select></label>
 <button class="btn" id="mine" aria-expanded="false" aria-controls="pay-panel"></button></div>
 <div id="pay-panel" hidden><div class="pay"><div class="fld"><label for="pay" data-i="payl">我的稅前年薪，含獎金</label><span class="money"><b id="paycur"></b><input id="pay" inputmode="numeric" autocomplete="off"></span></div>
 <div class="fld"><label for="myrent" data-i="rentl">我的月租</label><span class="money"><b id="rentcur"></b><input id="myrent" inputmode="numeric" autocomplete="off"></span></div>
@@ -111,9 +111,9 @@ aside{border:0;padding:24px;background:var(--panel);border-radius:10px}aside h2{
 <div data-i="d10"><strong>±10 分</strong>理論上的兩端。越靠近兩端，同樣多存一個月，分數動得越少。</div></div>
 <p data-i="df">結餘比 m＝12 ×（稅後年收 × 1,800 ÷ 年工時 − 工作地年生活費）÷ 工作地年生活費；分數＝10m ÷（|m| ＋ 12）。</p>
 <h2 class="gap" data-i="th">資料有多可信</h2><div class="def two2">
-<div data-i="t1"><h3>已確認和待查證</h3>說的是資料來源。已確認表示每個數字都對過官方原檔或官方表格。待查證表示有非官方來源、假設，或用其他城市換算的數字。</div>
+<div data-i="t1"><h3>已確認和待查證</h3>說的是資料來源。已確認表示每個數字都對過官方原檔；分租房間的月租可以是平台公開的統計報告，例如 SpareRoom。待查證表示有價格區間的中點、轉引、假設或換算的數字。</div>
 <div data-i="t2"><h3>可能偏高和可能偏低</h3>說的是準確度。官方統計的範圍不完全一樣，例如新加坡的交通花費含購車，所以分數可能偏低。點城市就能看到原因。</div></div>
-<p class="mut" data-i="dn">數據為 2026-12-23 版計算模型，共 {n} 筆。主要版本假設分租一個房間，房租多數來自民間平台，全部待查證。改成自己租一房有 {k} 筆已確認，家庭平均有 {f} 筆已確認。</p></section>
+<p class="mut" data-i="dn">數據為 2026-12-23 版計算模型，共 {n} 筆。已確認的筆數：分租一個房間 {k} 筆，自己租一房 {s} 筆，家庭平均 {f} 筆。</p></section>
 
 <div id="tip" role="status"></div>
 <script src="data.js"></script><script src="map.js"></script><script src="tax.js"></script><script src="score.js"></script><script src="i18n-en.js"></script>
@@ -131,14 +131,16 @@ const idx=new Map(D.rows.map(r=>[r[0]+'|'+r[1]+'|'+r[2],r]));
 const typ=(c,o=S.occ)=>idx.get(c+'|'+o+'|'+S.yr)?.[3],ratio=()=>S.pay&&typ(S.home)?S.pay/typ(S.home):1;
 const mine=(c,o)=>o!=S.occ?0:c==S.home?S.pay:S.offers[c]||0;
 // 月租：自填金額按「自己租一房」「分租一個房間」「家庭平均每人」分開記，因為意思不同
-const rk=c=>({f:'f',r:'r'}[S.ver]||'s')+c,base=c=>S.ver=='f'?C[c].rentF:S.ver=='r'?C[c].rentR:C[c].rent,rentOf=c=>S.rents[rk(c)]??base(c);
+// 兩個分租版本（r、p）用同一個月租
+const room=()=>'rp'.includes(S.ver);
+const rk=c=>(room()?'r':S.ver)+c,base=c=>S.ver=='f'?C[c].rentF:room()?C[c].rentR:C[c].rent,rentOf=c=>S.rents[rk(c)]??base(c);
 function calc(c,o){const r=idx.get(c+'|'+o+'|'+S.yr);if(!r)return null;
  const g=mine(c,o)||(o==S.occ&&S.spread?r[3]*ratio():r[3]);return{c,...scoreOf(C[c],r,S.ver,g,rentOf(c))}}
 // 自填房租後，只跟房租有關的偏誤就不再適用
 // 分租房間不用一房房租，所以同樣不套用一房的偏誤，除非該城市另有說明
-const biasOf=c=>{const m=rk(c)in S.rents,b=S.ver=='r'&&C[c].biasR||C[c].bias;if(m&&b==C[c].biasR&&/一房月租|^分租/.test(b?.[1]))return null;return b&&(m||S.ver=='r'&&b!=C[c].biasR)&&/^(房租|一房)/.test(b[1])?null:b};
+const biasOf=c=>{const m=rk(c)in S.rents,b=room()&&C[c].biasR||C[c].bias;if(m&&b==C[c].biasR&&/一房月租|^分租/.test(b?.[1]))return null;return b&&(m||room()&&b!=C[c].biasR)&&/^(房租|一房)/.test(b[1])?null:b};
 // 家庭平均版用另一種房租來源，所以確認狀態分開
-const okRow=(c,o)=>S.ver!='r'&&!!idx.get(c+'|'+o+'|'+S.yr)?.[S.ver=='f'?8:7];
+const okRow=(c,o)=>!!idx.get(c+'|'+o+'|'+S.yr)?.[{f:8,s:9}[S.ver]||7];
 const list=o=>C.map((_,c)=>calc(c,o)).filter(Boolean).sort((a,b)=>b.s-a.s);
 const num=(v,d=1)=>{const t=Math.abs(v).toFixed(d);return(v<0&&+t?'−':'')+t},int=v=>(v<0?'−':'')+Math.round(Math.abs(v)).toLocaleString('en-US');
 const bin=s=>s<-2?'n2':s<0?'n1':s<2?'p1':s<4?'p2':'p3',col=s=>`background:var(--${bin(s)});color:var(--${bin(s)}t)`;
@@ -151,7 +153,7 @@ function drawMap(){const Q=new Map(list(S.occ).map(r=>[r.c,r]));
 const sg=m=>(+num(m)>0?'+':'')+num(m);
 function drawRank(){const Q=list(S.occ),lo=Math.min(0,...Q.map(r=>r.m)),hi=Math.max(0,...Q.map(r=>r.m)),w=hi-lo||1,z=-lo/w*100,k=Q.filter(r=>okRow(r.c,S.occ)).length,cut=Q.findIndex(r=>r.m<0);
  $('v-rank').innerHTML=`<p class="mut tap">${L('點一個城市，看每個月的錢花在哪裡。','Select a city to see where the money goes each month.')}</p><div class="rk hd"><span>${L('城市','City')}</span><span class="w">${L('每年多存幾個月的工作地生活費','Months of local living costs saved a year')}</span><span class="n">${L('分數','Score')}</span></div>`+Q.map((r,i)=>{const b=biasOf(r.c),f=b&&b[0]!=AP;return(i==cut?`<p class="cut">${L('以下城市入不敷出','Income falls short in these cities')}</p>`:'')+`<button class="rk${cls(r.c)}${r.c==S.home?' home':''}" data-c="${r.c}"><span><i class="no">${i+1}</i><span>${cn(r.c)}${r.c==S.home?`<em>${L('我住這裡','I live here')}</em>`:''}${r.c!=S.home&&(S.offers[r.c]||rk(r.c)in S.rents)?`<em class="q">${L('自填','My figure')}</em>`:''}</span></span><span class="t" style="--z:${z}%"><i class="${r.m<0?'neg':''}" style="left:${r.m<0?z+r.m/w*100:z}%;width:${Math.abs(r.m)/w*100}%;${col(r.s)}"></i></span><strong class="n">${sg(r.m)}</strong><span class="n">${num(r.s)}${f?'<sup>*</sup>':''}</span><small>${f?bt(b[0]):''}</small></button>`}).join('')+
- `<p class="read">${L('0 分是剛好打平，5 分是每年多存 12 個月。','0 is break-even. 5 means saving 12 months a year.')} <a href="#how">${L('分數怎麼算','How the score works')}</a></p><p class="mut">${S.ver=='r'?L('房間月租多數是民間平台的刊登價，所以這個情境全部待查證。','Room rents mostly come from listings on private platforms, so every figure here is to be verified.'):L(`${Q.length} 個城市中有 ${k} 個的數字已確認，其他待查證。`,`Figures for ${k} of ${Q.length} cities are confirmed. The rest are to be verified.`)}</p>`}
+ `<p class="read">${L('0 分是剛好打平，5 分是每年多存 12 個月。','0 is break-even. 5 means saving 12 months a year.')} <a href="#how">${L('分數怎麼算','How the score works')}</a></p><p class="mut">${L(`${Q.length} 個城市中有 ${k} 個的數字已確認，其他待查證。`,`Figures for ${k} of ${Q.length} cities are confirmed. The rest are to be verified.`)}${room()?L('房間月租多數是民間平台的刊登價。',' Room rents mostly come from listings on private platforms.'):''}</p>`}
 function drawWhy(){const v=$('sc'),W=v.clientWidth,H=v.clientHeight;if(!W)return;const Q=list(S.occ),t=r=>[r.Y*r.fx/1e4,r.adj*r.fx/1e4],mx=Math.max(...Q.map(r=>t(r)[0]))*1.1,my=Math.max(...Q.map(r=>t(r)[1]))*1.08;
  const l=48,b=40,x=a=>l+a/mx*(W-l-14),y=a=>H-b-a/my*(H-b-32);let h='';
  const step=m=>m>300?100:m>120?50:20;for(let a=0;a<=my;a+=step(my))h+=`<line x1="${l}" x2="${W-14}" y1="${y(a)}" y2="${y(a)}" stroke="var(--line)"/><text class="m" x="${l-6}" y="${y(a)+4}" text-anchor="end">${L(a,(a*10).toLocaleString('en-US'))}</text>`;
@@ -183,15 +185,15 @@ function drawSide(full){const a=calc(S.home,S.occ),b=calc(S.sel,S.occ),A=cn(S.ho
  rows.map(([n,k])=>`<div class="cmp${same?' one':''}"><span>${n}</span>${bar(M(a,k))}${same?'':bar(M(b,k))}</div>`).join('')+
  `<div class="cmp end${same?' one':''}"><span>${L('月底剩下','Left over')}</span>${bar(left(a))}${same?'':bar(left(b))}</div>`+rate();
  $('o3').innerHTML=`<p class="mut">${L(`年工時：${A} ${int(a.z)} 小時${same?'':`，${B} ${int(b.z)} 小時`}。工時越長，分數會往下調；月底剩下的金額沒有調整。稅按 2026 年單身、無扶養計算。`,`Hours worked a year: ${A} ${int(a.z)}${same?'':`, ${B} ${int(b.z)}`}. Longer hours lower the score. The amount left over is not adjusted. Tax uses 2026 rules for a single person with no dependants.`)}</p>
- <p class="mut"><strong>${okRow(S.sel,S.occ)?L('已確認：','Confirmed: '):L('待查證：','To be verified: ')}</strong>${okRow(S.sel,S.occ)?L('算分用到的數字都對過官方原檔。','every figure behind the score was checked against the official source.'):S.ver=='r'?L('房間月租多數不是官方統計。月租常含水電網路，這裡沒有另外扣掉，所以分數偏保守。','most room rents are not official statistics. They often include bills, which are not taken off here, so the score is on the cautious side.'):(S.ver=='f'?q.okF:q.ok)?L('生活費已對過官方原檔，薪資或工時用了非官方或推估的數字。','living costs were checked against official sources, but pay or hours use an unofficial or estimated figure.'):(S.ver=='f'&&q.ok?L(q.whyF,E.whyF[q.name]||q.whyF):L(q.why,E.why?.[q.name]||q.why))+fin()}</p><details class="mut"><summary>${L(`${B}生活費的資料來源`,`Sources for living costs in ${B}`)}</summary>${((S.ver=='r'?L('分租房間月租：','Room rent: ')+L(q.srcR,E.srcR[q.name]||q.srcR)+L('。其他：','. Other: '):'')+(en?E.src[q.name]||q.src:q.src)).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</details>`;}
+ <p class="mut"><strong>${okRow(S.sel,S.occ)?L('已確認：','Confirmed: '):L('待查證：','To be verified: ')}</strong>${okRow(S.sel,S.occ)?room()?L('房租直接讀自公開的市場或官方報告，其他數字都對過官方原檔。','rent was read directly from a published market or official report, and every other figure was checked against the official source.'):L('算分用到的數字都對過官方原檔。','every figure behind the score was checked against the official source.'):{f:q.okF,s:q.okS}[S.ver]??q.ok?L('生活費已對過來源，薪資或工時用了非官方或推估的數字。','living costs were checked against their sources, but pay or hours use an unofficial or estimated figure.'):(room()?L(q.why,E.why[q.name]||q.why):S.ver=='s'||!q.okS?L(q.whyS,E.whyS[q.name]||q.whyS):L(q.whyF,E.whyF[q.name]||q.whyF))+fin()}${room()&&/含(帳單|水電|光熱)/.test(q.srcR)&&!(rk(S.sel)in S.rents)?L('這裡的房間月租通常含水電，但水電沒有另外扣掉，所以分數偏保守。',' Room rent here usually includes utilities, which are not taken off separately, so the score is on the cautious side.'):''}</p><details class="mut"><summary>${L(`${B}生活費的資料來源`,`Sources for living costs in ${B}`)}</summary>${((room()?L('分租房間月租：','Room rent: ')+L(q.srcR,E.srcR[q.name]||q.srcR)+L('。其他：','. Other: '):'')+(en?E.src[q.name]||q.src:q.src)).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</details>`;}
 // 控制項只在換城市時重建，拖曳或打字時不動它，否則會失去焦點
 function controls(){const B=cn(S.sel),q=C[S.sel];$('ctl').innerHTML=(S.sel==S.home?'':`<label class="r" for="offer">${L(`在${B}的稅前年薪，含獎金`,`Gross pay a year in ${B}, bonuses included`)}</label><span class="money"><b>${q.cur}</b><input id="offer" inputmode="numeric" autocomplete="off" value="${S.offers[S.sel]?int(S.offers[S.sel]):''}"></span>`)+
- `<label class="r" for="rentn">${L(`${B}${{f:'每人',r:'一個房間的'}[S.ver]||''}月租`,`Rent a month${{f:' per person',r:' for a room'}[S.ver]||''} in ${B}`)}</label><span class="money"><b>${q.cur}</b><input id="rentn" inputmode="numeric" autocomplete="off" value="${rk(S.sel)in S.rents?int(rentOf(S.sel)):''}"></span>
+ `<label class="r" for="rentn">${L(`${B}${{f:'每人',s:''}[S.ver]??'一個房間的'}月租`,`Rent a month${{f:' per person',s:''}[S.ver]??' for a room'} in ${B}`)}</label><span class="money"><b>${q.cur}</b><input id="rentn" inputmode="numeric" autocomplete="off" value="${rk(S.sel)in S.rents?int(rentOf(S.sel)):''}"></span>
  <input type="range" id="rent" min="0" max="200" step="5" aria-label="${L('拖曳調整月租','Drag to change rent')}" value="${rentOf(S.sel)/base(S.sel)*100}"><button class="btn" id="rst"></button>`}
 function sync(){const c=S.sel,o=$('offer'),n=$('rentn'),b=base(c);if(o)o.placeholder=int(typ(c)*(S.spread?ratio():1));if(!n)return;
  n.placeholder=int(b);$('rst').hidden=!(rk(c)in S.rents);$('rst').textContent=`${L('回到原本的','Reset to')} ${int(b)}`}
 // 一次填多個城市：順序固定，打字時不重建
-function bulk(){if(!$('bulk').open)return;$('bt').innerHTML=`<p class="bh">${L(`空白就用灰字的數字。左格是${on(S.occ)}的稅前年薪，含獎金；右格是月租，${{f:'每人分攤的金額',r:'分租一個房間的租金'}[S.ver]||'自己租一房的整份租金'}。`,`Leave a box empty to use the grey figure. Left: gross pay a year for this job, bonuses included. Right: rent a month, ${{f:'each person’s share',r:'the rent for one room in a shared home'}[S.ver]||'the full rent for a one-bedroom'}.`)}</p>`+
+function bulk(){if(!$('bulk').open)return;$('bt').innerHTML=`<p class="bh">${L(`空白就用灰字的數字。左格是${on(S.occ)}的稅前年薪，含獎金；右格是月租，${{f:'每人分攤的金額',s:'自己租一房的整份租金'}[S.ver]||'分租一個房間的租金'}。`,`Leave a box empty to use the grey figure. Left: gross pay a year for this job, bonuses included. Right: rent a month, ${{f:'each person’s share',s:'the full rent for a one-bedroom'}[S.ver]||'the rent for one room in a shared home'}.`)}</p>`+
  C.map((q,c)=>`<div class="bl"><span>${cn(c)}</span><span class="mut">${q.cur}</span><input data-p="${c}" inputmode="numeric" autocomplete="off" aria-label="${cn(c)} ${L('稅前年薪','gross pay a year')}"><input data-r="${c}" inputmode="numeric" autocomplete="off" aria-label="${cn(c)} ${L('月租','rent a month')}"></div>`).join('');fill()}
 // 把目前的數字寫回所有輸入框，正在打字的那格除外
 const own=c=>c==S.home?S.pay:S.offers[c]||0;
@@ -214,7 +216,7 @@ function ans(){const Q=list(S.occ),t=Q[0],z=Q[Q.length-1],i=Q.findIndex(r=>r.c==
  :`每年${v(t.m)}的工作地生活費。${Z}在 ${Q.length} 個城市裡排最後，${v(z.m)}。`+(!r?`${h}沒有這個職業的資料。`:i&&i<Q.length-1?`你住的${h}排第 ${i+1}，${v(r.m)}。`:'')}
 // 切換語言：中文原文留在 HTML，英文在 i18n-en.js
 const ZH={title:document.title};for(const e of document.querySelectorAll('[data-i]'))ZH[e.dataset.i]=e.innerHTML;
-function speak(){en=S.lang=='en';document.documentElement.lang=en?'en':'zh-Hant';const T=en?E.page:ZH;document.title=T.title;for(const e of document.querySelectorAll('[data-i]'))e.innerHTML=(T[e.dataset.i]??ZH[e.dataset.i]).replace('{n}',int(D.rows.length)).replace('{k}',int(D.rows.filter(r=>r[7]).length)).replace('{f}',int(D.rows.filter(r=>r[8]).length));
+function speak(){en=S.lang=='en';document.documentElement.lang=en?'en':'zh-Hant';const T=en?E.page:ZH;document.title=T.title;for(const e of document.querySelectorAll('[data-i]'))e.innerHTML=(T[e.dataset.i]??ZH[e.dataset.i]).replace('{n}',int(D.rows.length)).replace('{k}',int(D.rows.filter(r=>r[7]).length)).replace('{f}',int(D.rows.filter(r=>r[8]).length)).replace('{s}',int(D.rows.filter(r=>r[9]).length));
  for(const b of $('lang').children)b.setAttribute('aria-pressed',b.dataset.g==S.lang);
  $('occ').innerHTML=D.occ.map((n,i)=>`<option value="${i}">${on(i)}</option>`).join('');$('home').innerHTML=C.map((c,i)=>{const k=L(NAMES,E.country)[c.cc];return`<option value="${i}">${k==cn(i)?k:L(`${k} ${cn(i)}`,`${cn(i)}, ${k}`)}</option>`}).join('');
  $('key').innerHTML=[['n2','低於 −2','Below −2'],['n1','−2 到 0，入不敷出','−2 to 0, falls short'],['p1','0 到 2','0 to 2'],['p2','2 到 4','2 to 4'],['p3','4 分以上','4 and above']].map(([k,z,e])=>`<li><i style="background:var(--${k})"></i>${L(z,e)}</li>`).join('')+`<li id="star">${L('* 分數可能偏高或偏低，點城市看原因','* Score likely too high or too low. Select the city to see why')}</li>`}

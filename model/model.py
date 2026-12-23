@@ -386,9 +386,9 @@ for _c, _o in ONE_BED.items():
                       src=_d["src"] + "；單身版房租：" + _o["src"],
                       status=_d["status"] if _c in ("雪梨", "臺北") else "待查證")   # 雪梨（NSW 押金）與臺北（實價登錄套房）的一房值是官方資料直接讀出的中位數
 
-# ---- 分租一個房間版（2026-12-23，使用者決定新增，房間租金可用民間資料）----
-# 跟主分數唯一差別：房租改成「在合租公寓／組屋裡租一個房間」的月租；飲食、交通、醫療照單身版。
-# 分租常包水電網路，但交通水電通訊（tuc）不扣，算出來偏保守。整版標「待查證」（多數是平台刊登價，不是成交價）。
+# ---- 分租一個房間（2026-12-23 新增；同日使用者決定改為主分數，整間一房改為並列版本）----
+# 主分數房租＝「在合租公寓／組屋裡租一個房間」的月租；飲食、交通、醫療照單身版。整間一房版只把房租換回一房月租。
+# 分租常包水電網路，但交通水電通訊（tuc）不扣，算出來偏保守。房間租金可用民間資料（使用者決定），狀態見 ROOM_STATUS。
 # (月租, 來源)；值是當地幣每月
 _WK = 52 / 12
 ROOM = {
@@ -398,7 +398,8 @@ ROOM = {
     "雪梨": (400 * _WK, "Flatmates.com.au 2026-09 雪梨房間刊登約 400 澳幣/週（第三方整理，多含帳單）"),
     "墨爾本": (300 * _WK, "Flatmates.com.au 2026-09 墨爾本房間刊登約 300 澳幣/週（第三方整理，多含帳單）"),
     "東京": (67500, "シェアハウス個室 5.5～8 万円（含光熱費）中點，業者 2026 整理（非統計調查）"),
-    "大阪": (None, "東京分租值 × 大阪／東京一房月租比（大阪沒有分租資料）"),
+    # 修正前（2026-12-23）：東京分租值 × 大阪／東京一房月租比 ≈ 42,261（推估）
+    "大阪": (55000, "シェアハウス 3 万円台～7 万円台 中點約 5.5 万，業者 2026-06 整理（sharehouse.jpn.com，共益費可能另計，非統計調查）"),
     "熊本": (None, "熊本沒有分租市場資料，沿用一房月租（不會比主分數高）"),
     "阿姆斯特丹": (950, "Kamernet 2026Q2 阿姆斯特丹房間中位月租 950（刊登價）"),
     "鹿特丹": (710, "Kamernet 2026Q1 鹿特丹房間中位月租 710（刊登價）"),
@@ -416,9 +417,7 @@ ROOM = {
     "新加坡": (1100, "組屋分租一般房（common room）外圍市鎮 900～1,300 新幣中點（themoneybees 2026-06 整理）"),
 }
 for _c, (_v, _s) in ROOM.items():
-    if _c == "大阪":
-        _v = ROOM["東京"][0] * CITIES["大阪"]["housing"] / CITIES["東京"]["housing"]
-    elif _v is None:
+    if _v is None:
         _v = CITIES[_c]["housing"]
     CITIES[_c] = dict(CITIES[_c], housing_room=min(_v, CITIES[_c]["housing"]), room_src=_s)
 
@@ -514,8 +513,38 @@ FAM_STATUS = {
     "柏林": "家庭版每人 45㎡ 是假設",
     "德勒斯登": "家庭版每人 45㎡ 是假設",
 }
+# 主分數改用分租房間後（2026-12-23）的狀態：
+#   已確認＝房間租金是從具名來源公開的統計或市場報告直接讀到的中位數／平均（官方，或使用者同意的平台報告：
+#           SpareRoom、Kamernet、MMI／WG-Gesucht、Rentals.ca），而且其餘數字在 CITY_STATUS 裡是已確認
+#   待查證＝房間租金是價格區間中點、推估、轉引，或沒有房間資料；或其餘數字本來就待查證
+#   原本因為一房月租才待查證的城市（荷蘭、新加坡），一房月租不再進主分數，只看房間租金與其餘數字
+ROOM_STATUS = {
+    "臺北": ("待查證", "房間租金 9,800 是經濟日報轉引內政部租金補貼資料，原表未核"),
+    "倫敦": ("已確認", "房間租金：SpareRoom 2026Q3 報告；其餘同整間一房版"),
+    "曼徹斯特": ("已確認", "房間租金：SpareRoom 2026Q3 報告；其餘同整間一房版"),
+    "雪梨": ("待查證", "房間租金是 Flatmates 刊登價的第三方整理，沒有原始報告"),
+    "墨爾本": ("待查證", "房間租金是 Flatmates 刊登價的第三方整理，沒有原始報告"),
+    "東京": ("待查證", "房間租金是業者整理的價格區間中點"),
+    "大阪": ("待查證", "房間租金是業者整理的價格區間中點"),
+    "熊本": ("待查證", "沒有房間租金資料，沿用一房月租（分數偏低）"),
+    "阿姆斯特丹": ("已確認", "房間租金：Kamernet 2026Q2 報告中位數；生活費用是 CBS 官方值"),
+    "鹿特丹": ("已確認", "房間租金：Kamernet 2026Q1 報告中位數；生活費用是 CBS 官方值"),
+    "紐約": ("已確認", "房間租金：SpareRoom US 2026Q2；其餘同整間一房版"),
+    "休士頓": ("已確認", "房間租金：SpareRoom US 2026Q2；其餘同整間一房版"),
+    "鳳凰城": ("已確認", "房間租金：SpareRoom US 2026Q1；其餘同整間一房版"),
+    "舊金山灣區": ("已確認", "房間租金：SpareRoom US 2026Q1；其餘同整間一房版"),
+    "多倫多": ("已確認", "房間租金：Rentals.ca 2026-06 月報；其餘同整間一房版"),
+    "溫哥華": ("已確認", "房間租金：Rentals.ca 2026-06 月報；其餘同整間一房版"),
+    "慕尼黑": ("已確認", "房間租金：MMI／WG-Gesucht 2026/27 冬季學期報告（偏學生）；其餘同整間一房版"),
+    "柏林": ("已確認", "房間租金：MMI／WG-Gesucht 2026/27 冬季學期報告（偏學生）；其餘同整間一房版"),
+    "德勒斯登": ("待查證", "房間租金是薩克森邦冷租 × 暖冷比的推估"),
+    "首爾": ("待查證", "房間租金是部落格整理的區間中點；能源比例也是估計"),
+    "奧克蘭": ("已確認", "房間租金：MBIE 押金官方資料（樣本 501 筆）；其餘同整間一房版"),
+    "新加坡": ("待查證", "房間租金是整理文章的區間中點"),
+}
 for _c, (_st, _nt) in CITY_STATUS.items():
-    CITIES[_c] = dict(CITIES[_c], status=_st, status_note=_nt,
+    CITIES[_c] = dict(CITIES[_c], status_onebed=_st, status_note_onebed=_nt,
+                      status=ROOM_STATUS[_c][0], status_note=ROOM_STATUS[_c][1],
                       status_fam="待查證" if _c in FAM_STATUS else _st, status_note_fam=FAM_STATUS.get(_c, _nt))
 
 CITY_ORDER = ["臺北", "倫敦", "曼徹斯特", "雪梨", "墨爾本", "東京", "大阪", "熊本", "阿姆斯特丹", "鹿特丹", "紐約", "休士頓", "鳳凰城", "舊金山灣區", "多倫多", "溫哥華", "慕尼黑", "柏林", "德勒斯登", "首爾", "奧克蘭", "新加坡"]
@@ -1221,9 +1250,11 @@ for city in ("東京", "大阪", "熊本"):
             L = (shotei * kimatte_ratio * 12 + bonus) * 1000 * JP_REG2[occ][city]
             add(city, occ, y, L, hrs, 28.1 if occ in ("護理師", "照服員") else 27.4,
                 "jp_cons" if occ in ("電工", "水電工") else "jp_priv",   # 建設業雇用保險 0.6%
-                src, "待查證" if occ == "資料分析師" else "已確認", extra=ex,
+                src, "待查證" if occ == "資料分析師" or (city, occ) == ("大阪", "水電工") else "已確認", extra=ex,
                 note="年資＝經驗年數帶；地區比＝都道府県第3表（年齡結構不同，僅供參考）"
-                     + ("；職種沒有資料分析師，用その他の情報処理・通信技術者近似" if occ == "資料分析師" else ""))
+                     + ("；職種沒有資料分析師，用その他の情報処理・通信技術者近似" if occ == "資料分析師" else "")
+                     # 2026-12-23：大阪府配管従事者年收是全國 1.25 倍、工時 155 小時（全國 176），東京只有 0.98 倍，疑小樣本失真
+                     + ("；大阪府配管従事者年收為全國 1.25 倍、工時偏少，疑小樣本失真" if (city, occ) == ("大阪", "水電工") else ""))
     # 教師：公立，現行薪資表（2026-04），不含 2026 人事委員會勸告（未確認立法）
     if city == "東京":
         bases, reg_allow, bonus = (280600, 292400, 320300), 0.20, 4.90
@@ -1588,12 +1619,14 @@ def compute(row, legacy=False):
     out = dict(Z=Z, gross=gross)
     for tag, single in (("", True), ("_fam", False)):
         # 臺灣租金扣除用該版本的房租（單身＝一房整份租約；家庭平均版＝每人房租）
-        t = fn(gross, row["rule"], c["housing"] if single else c.get("housing_fam", c["housing"]), extra)
+        # 單身版（主分數）2026-12-23 起用分租房間月租；legacy 重現檢查只用家庭版
+        t = fn(gross, row["rule"], (c.get("housing_room", c["housing"]) if not legacy else c["housing"]) if single
+               else c.get("housing_fam", c["housing"]), extra)
         X = gross - t["income_tax"] - t["social"] - t["pension"] - t["health"]
         if single:
             out.update(t, X=X)
         out["X" + tag] = X
-        Y = annual_cost(row["city"], single, c, med=not legacy)
+        Y = annual_cost(row["city"], single, c, med=not legacy, room=single and not legacy)
         E = 12 * (X - Y) / Y
         AD = 12 * (X * 1800 / Z - Y) / Y
         out.update({"Y" + tag: Y, "E" + tag: E, "AD" + tag: AD, "s_plain" + tag: score(E), "s_main" + tag: score(AD),
@@ -1603,12 +1636,11 @@ def compute(row, legacy=False):
             Xp = X + t["pension"]
             out["s_main_pen"] = score(12 * (Xp * 1800 / Z - Y) / Y)
     if not legacy:
-        # 分租一個房間版：房租換成房間月租（臺灣租金扣除也用房間月租），其餘同主分數
-        hr = c.get("housing_room", c["housing"])
-        t = fn(gross, row["rule"], hr, extra)
-        Xr = gross - t["income_tax"] - t["social"] - t["pension"] - t["health"]
-        Yr = annual_cost(row["city"], True, c, room=True)
-        out.update(Y_room=Yr, s_main_room=score(12 * (Xr * 1800 / Z - Yr) / Yr))
+        # 整間一房版（2026-12-23 前的主分數）：房租換回一房月租（臺灣租金扣除也用一房月租），其餘同主分數
+        t = fn(gross, row["rule"], c["housing"], extra)
+        Xo = gross - t["income_tax"] - t["social"] - t["pension"] - t["health"]
+        Yo = annual_cost(row["city"], True, c)
+        out.update(Y_onebed=Yo, s_main_onebed=score(12 * (Xo * 1800 / Z - Yo) / Yo))
     out["X_twd"] = out["X"] * c["fx"]
     return out
 
@@ -1645,7 +1677,7 @@ def main():
     cols = ["城市", "國家", "職業", "年資", "稅前年收(當地)", "所得稅", "社會保險", "退休金", "個人健保",
             "稅後年收X", "年生活成本Y", "年工時Z", "E", "AD", "舒適分數", "舒適分數含工時(主分數)",
             "稅後年收TWD", "年生活成本TWD", "年生活成本Y_家庭平均", "家庭平均 舒適分數", "家庭平均 含工時",
-            "退休金當收入 含工時", "年生活成本Y_分租房間", "分租房間 含工時", "狀態", "狀態_家庭平均", "主要來源"]
+            "退休金當收入 含工時", "年生活成本Y_整間一房", "整間一房 含工時", "狀態", "狀態_家庭平均", "狀態_整間一房", "主要來源"]
     order = {c: i for i, c in enumerate(CITY_ORDER)}
     results.sort(key=lambda x: (order[x[0]["city"]], OCCS.index(x[0]["occ"]), x[0]["yrs"]))
     with open(os.path.join(HERE, "results.csv"), "w", newline="", encoding="utf-8-sig") as f:
@@ -1653,13 +1685,14 @@ def main():
         w.writerow(cols)
         for r, s in results:
             c = CITIES[r["city"]]
-            status, status_fam = ("待查證" if "待查證" in (r["status"], c[k]) else "已確認" for k in ("status", "status_fam"))
+            status, status_fam, status_ob = ("待查證" if "待查證" in (r["status"], c[k]) else "已確認"
+                                             for k in ("status", "status_fam", "status_onebed"))
             w.writerow([r["city"], c["country"], r["occ"], r["yrs"], round(r["gross"]), round(s["income_tax"]),
                         round(s["social"]), round(s["pension"]), round(s["health"]), round(s["X"]),
                         round(s["Y"]), round(s["Z"]), round(s["E"], 3), round(s["AD"], 3),
                         round(s["s_plain"], 2), round(s["s_main"], 2), round(s["X_twd"]), round(s["Y_twd"]),
                         round(s["Y_fam"]), round(s["s_plain_fam"], 2), round(s["s_main_fam"], 2),
-                        round(s["s_main_pen"], 2), round(s["Y_room"]), round(s["s_main_room"], 2), status, status_fam, r["src"]])
+                        round(s["s_main_pen"], 2), round(s["Y_onebed"]), round(s["s_main_onebed"], 2), status, status_fam, status_ob, r["src"]])
 
     # ---- inputs.csv ----
     with open(os.path.join(HERE, "inputs.csv"), "w", newline="", encoding="utf-8-sig") as f:
@@ -1675,9 +1708,9 @@ def main():
     with open(os.path.join(HERE, "cities.csv"), "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["城市", "國家", "貨幣", "匯率→TWD", "一房月租(預設)", "在家飲食", "外食", "交通水電通訊",
-                    "醫療自付(每人)", "一房_市中心", "一房_內郊", "一房_外郊", "單身年生活成本Y", "單身年生活成本TWD",
+                    "醫療自付(每人)", "一房_市中心", "一房_內郊", "一房_外郊", "整間一房年生活成本Y", "整間一房年生活成本TWD",
                     "家庭平均每人房租", "家庭平均年生活成本Y", "家庭平均版房租除數", "支出調查戶量", "來源", "狀態", "狀態說明", "狀態_家庭平均", "狀態說明_家庭平均",
-                    "分租房間月租", "分租房間年生活成本Y", "分租房間來源"])
+                    "分租房間月租", "分租房間年生活成本Y（主分數）", "分租房間年生活成本TWD", "分租房間來源", "狀態_整間一房", "狀態說明_整間一房"])
         for name in CITY_ORDER:
             c = CITIES[name]
             rg = c["rings"] or {}
@@ -1688,7 +1721,8 @@ def main():
                         round(Y), round(Y * c["fx"]), round(c["housing_fam"], 1), round(annual_cost(name)),
                         HH_RENT[name], HH_SPEND[name], c["src"], c["status"], c.get("status_note", ""),
                         c["status_fam"], c["status_note_fam"],
-                        round(c["housing_room"], 1), round(annual_cost(name, True, room=True)), c["room_src"]])
+                        round(c["housing_room"], 1), round(annual_cost(name, True, room=True)),
+                        round(annual_cost(name, True, room=True) * c["fx"]), c["room_src"], c["status_onebed"], c["status_note_onebed"]])
 
     write_flags(results, checks, fails)
 

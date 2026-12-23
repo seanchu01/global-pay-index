@@ -17,11 +17,11 @@ surplus m = 12 × (after-tax pay × 1,800 ÷ hours worked − living cost) ÷ li
 score     = 10m ÷ (|m| + 12)
 ```
 
-Living costs cover rent, food, transport, utilities, communications and out-of-pocket medical spending. The main score assumes a single person renting a one-bedroom flat. Three other versions assume a room in a shared home (rents mostly from private platforms, none confirmed yet), use a household average, and count forced pension contributions as income.
+Living costs cover rent, food, transport, utilities, communications and out-of-pocket medical spending. The main score assumes a single person renting one room in a shared home, with rents mostly from reports published by private platforms. Three other versions assume a one-bedroom flat, use a household average, and count forced pension contributions as income.
 
 ## How far to trust it
 
-Each row is marked confirmed or to be verified. Confirmed means every figure behind the score was checked against the official source. It describes the source, not accuracy. The single-person and household versions use different rent sources, so each has its own status. The criteria, sources and checks are in the [verification log](docs/sources-and-verification.md), and known issues are in [flags.md](model/flags.md). Both are in Chinese.
+Each row is marked confirmed or to be verified. Confirmed means every figure behind the score was checked against the official source, except that room rents may come from a named platform’s published report. It describes the source, not accuracy. The versions use different rent sources, so each has its own status. The criteria, sources and checks are in the [verification log](docs/sources-and-verification.md), and known issues are in [flags.md](model/flags.md). Both are in Chinese.
 
 Use the figures for comparison and discussion, not as tax, immigration or career advice.
 
