@@ -20,9 +20,15 @@ body:
       placeholder: "護理師 Nurse: 40,000, median, bonuses included, 2025, https://..."
     validations: {required: true}
   - type: textarea
+    id: room
+    attributes:
+      label: 分租一個房間的月租 Rent for one room in a shared home
+      description: 主分數用這個數字。中位數或平均數、含不含水電、資料時間、來源網址；可以用租屋平台公開的統計報告 The main score uses this. Median or mean, utilities included or not, date, link. A platform's published report is fine
+    validations: {required: true}
+  - type: textarea
     id: rent
     attributes:
-      label: 一房月租 One-bedroom rent
+      label: 整間一房月租 One-bedroom rent
       description: 新租約還是全部租約、含不含水電、網址 New leases or all leases, utilities included or not, link
   - type: textarea
     id: living

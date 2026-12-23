@@ -62,7 +62,7 @@ label.r{display:block;margin:16px 0 0;font-weight:700}input[type=range]{width:10
 .ask{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:20px}.ask .pick select,.ask .btn{border:0;background:light-dark(#fff,#191919);color:var(--ink)}.ask .pick select{padding:0 10px}.btn{border-color:var(--edge)}.ask .btn{font-weight:700}
 #pay-panel{margin-top:16px;padding:16px 20px;border-radius:8px;background:light-dark(#fff,#191919);color:var(--ink)}#pay-panel p{margin:12px 0 0;font-size:14px;color:var(--mut);max-width:none}
 .pay{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;padding:0;background:none}.fld{display:grid;gap:4px;font-weight:700}.money{border-color:var(--edge)}.money b{color:var(--mut)}.chk{display:flex;align-items:center;gap:8px}#bulk summary{font-weight:500;line-height:1.5;padding:10px 0;min-height:0}.fld input{font-weight:500}.fld input::placeholder{font-weight:400}
-.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}.top>div:first-child{flex:1 1 420px}#ans{font-size:clamp(24px,2.6vw,32px);margin:0 0 4px}#ans2{margin:0;font-size:17px;max-width:44em}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}.top>div:first-child{flex:1 1 420px}#ans{font-size:clamp(24px,2.6vw,32px);margin:0 0 4px}#ans2{margin:0;font-size:17px;max-width:44em}#ans3{margin:6px 0 0}#ans3:empty{display:none}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--edge)}.tabs button{border:0;background:none;min-height:44px;padding:0 12px;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}.tabs button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}.tabs button:hover{color:var(--ink)}
 .lang{border:0;border-radius:0}.lang button{padding:0 10px;opacity:.75}.lang button[aria-pressed=true]{background:none;color:inherit;opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 main{gap:48px}
@@ -97,7 +97,7 @@ aside{border:0;padding:24px;background:var(--panel);border-radius:10px}aside h2{
 <details id="bulk"><summary data-i="bulk">一次填好幾個城市</summary><div id="bt"></div></details></div></header>
 
 <section class="band">
-<div class="top"><div><h2 id="ans"></h2><p id="ans2" aria-live="polite"></p></div><div class="tabs" id="view" role="group" aria-label="呈現方式"></div></div>
+<div class="top"><div><h2 id="ans"></h2><p id="ans2" aria-live="polite"></p><p id="ans3" class="mut"></p></div><div class="tabs" id="view" role="group" aria-label="呈現方式"></div></div>
 <main id="main"><div>
 <div id="v-rank"></div><div id="v-map" class="maps" hidden></div>
 <div id="v-why" hidden><svg id="sc" role="group" aria-label="稅後收入與生活成本散布圖"></svg><p class="mut" data-i="whynote">越往上收入越高，越往右生活越貴。落在哪個角度就是幾分，所以高薪城市也可能分數很低。收入已按一年 1,800 小時校正，單位是新臺幣萬元。</p></div>
@@ -212,6 +212,7 @@ const live=()=>{VIEW();ans();payUI();drawSide();fill()},blank=v=>!/[0-9０-９]/
 function ans(){const Q=list(S.occ),t=Q[0],z=Q[Q.length-1],i=Q.findIndex(r=>r.c==S.home),h=cn(S.home),T=cn(t.c),Z=cn(z.c),r=Q[i];
  const v=m=>m<0?`短缺 ${num(-m)} 個月`:`多存 ${num(m)} 個月`,u=m=>m<0?`fall ${num(-m)} months short`:`save ${num(m)} months`;
  $('ans').textContent=t.m<0?L(`每個城市都入不敷出，${T}最接近打平`,`Income falls short everywhere, least in ${T}`):L(`${T}最存得下錢`,`${T} lets you save the most`);
+ $('ans3').textContent=okRow(t.c,S.occ)?'':L(`${T}還有數字待查證，名次可能會變。`,`Some figures for ${T} are still to be verified, so the ranking may change.`);
  $('ans2').textContent=en?`You ${u(t.m)} of local living costs a year there. In ${Z}, last of ${Q.length}, you ${u(z.m)}. `+(!r?`There is no data for this job in ${h}.`:i&&i<Q.length-1?`In ${h}, where you live, you ${u(r.m)}, which ranks ${i+1}.`:'')
  :`每年${v(t.m)}的工作地生活費。${Z}在 ${Q.length} 個城市裡排最後，${v(z.m)}。`+(!r?`${h}沒有這個職業的資料。`:i&&i<Q.length-1?`你住的${h}排第 ${i+1}，${v(r.m)}。`:'')}
 // 切換語言：中文原文留在 HTML，英文在 i18n-en.js
