@@ -580,10 +580,11 @@ def tax_tw(L, rule, housing_m, extra):
     if rule == "tw_teacher":
         ins, ins_rate, base = extra["保險俸額"], extra["公保費率"], extra["本薪"]
         monthly = extra["月薪"]
-        social = (ins * ins_rate * 0.35 + monthly * 0.0517 * 0.3) * 12   # 公保（自付35%）＋健保（自付30%）
+        social = (ins * ins_rate * 0.35 + min(monthly, 313000) * 0.0517 * 0.3) * 12   # 公保（自付35%）＋健保（自付30%，投保金額上限 313,000）
         pension = base * 2 * 0.15 * 0.35 * 12                            # 退撫儲金（自付35%）
     else:
-        social = (min(45800, L / 13) * 0.125 * 0.2 + (L / 13) * 0.0517 * 0.3) * 12  # 勞保＋健保
+        # 勞保＋健保；健保月投保金額上限 313,000（健保署分級表第 59 級，114-01 起；2026-12-23 14.17 補上，修正前沒有上限）
+        social = (min(45800, L / 13) * 0.125 * 0.2 + min(L / 13, 313000) * 0.0517 * 0.3) * 12
     taxable = max(0.0, L - min(L, 227000) - 101000 - 136000 - min(housing_m * 12, 180000) - pension)
     if taxable <= 610000:
         it = taxable * 0.05
@@ -591,8 +592,10 @@ def tax_tw(L, rule, housing_m, extra):
         it = taxable * 0.12 - 42700
     elif taxable <= 2770000:
         it = taxable * 0.20 - 153100
-    else:
+    elif taxable <= 5190000:
         it = taxable * 0.30 - 430100
+    else:   # 115 年度最高級距 40%（財政部台財稅字第11404664070號公告；2026-12-23 14.17 補上）
+        it = taxable * 0.40 - 949100
     return dict(income_tax=it, social=social, pension=pension, health=0.0)
 
 
@@ -683,15 +686,22 @@ def tax_jp(L, rule, housing_m, extra):
     """rule: jp_priv（一般民間）、jp_cons（建設業，雇用保險0.6%）、jp_teacher（公立學校共済）
     extra['city'] = 'tokyo' / 'osaka'"""
     city = extra["city"]
+    # 標準報酬上限（協會けんぽ 令和8年3月分～保険料額表，東京支部）：健保與子ども・子育て支援金 月額上限 139 万（第 50 級）、
+    #   賞与年間累計 573 万；厚生年金 月額上限 65 万（第 32 級）、賞与每次 150 万。2026-12-23 14.17 補上，修正前沒有上限。
+    #   extra['m']＝月薪、其餘為賞与（內建資料給；網頁自填薪資時按該職業原本的月薪與賞与比例放大；沒給時當作沒有賞与）；賞与假設一年分 2 次等額發放。
+    #   標準報酬的等級取整不計。共済（教師）沿用同樣上限。
+    m = extra.get("m", L / 12)
+    b = max(L - 12 * m, 0.0)
+    pens_base = 12 * min(m, 650000) + 2 * min(b / 2, 1500000)
+    hlth_base = 12 * min(m, 1390000) + min(b, 5730000)
     pension = 0.0
     if rule == "jp_teacher":
-        social_rate = 0.04724 + 0.00115 + 0.0915        # 短期（暫用都職員共済）＋支援金＋厚生年金
-        pension = L * 0.0075                             # 退職等年金給付（視為強制員工年金）
+        social = (0.04724 + 0.00115) * hlth_base + 0.0915 * pens_base   # 短期（暫用都職員共済）＋支援金＋厚生年金
+        pension = pens_base * 0.0075                     # 退職等年金給付（視為強制員工年金）
     else:
         health = {"tokyo": 0.0985, "osaka": 0.1013, "kumamoto": 0.1008}[city] / 2   # 協會健保 2026 年度（熊本 10.08%）
-        ei = 0.006 if rule == "jp_cons" else 0.005
-        social_rate = health + 0.00115 + 0.0915 + ei
-    social = L * social_rate
+        ei = 0.006 if rule == "jp_cons" else 0.005      # 雇用保險沒有上限
+        social = (health + 0.00115) * hlth_base + 0.0915 * pens_base + ei * L
     si_all = social + pension                             # 社保全額可扣除
     ks = jp_kyuyo_shotoku(L)
     taxable = ks - si_all - jp_kiso_it(ks)
@@ -860,7 +870,9 @@ def tax_ca(L, rule, housing_m, extra):
     cpp_credit = cpp * 4.95 / 5.95                        # 基本 CPP 走抵減，加強部分（1%）與 CPP2 可扣除
     T = L - pension - (cpp - cpp_credit) - cpp2
     fed = bracket(T, [(58523, .14), (117045, .205), (181440, .26), (258482, .29), (1e12, .33)])
-    fed = max(0, fed - 0.14 * (16452 + cpp_credit + ei + min(1501, L)))   # 基本免稅額＋CPP／EI＋就業抵減（1,501 為推估）
+    # 聯邦基本免稅額 2026：淨所得 181,440 以下 16,452，到 258,482 線性降到 14,829（CRA 2026 指數調整表；2026-12-23 14.17 補上，修正前固定 16,452）
+    bpa = 16452 - (16452 - 14829) * min(1.0, max(0.0, (T - 181440) / (258482 - 181440)))
+    fed = max(0, fed - 0.14 * (bpa + cpp_credit + ei + min(1501, L)))   # 基本免稅額＋CPP／EI＋就業抵減（1,501 為推估）
     if extra["prov"] == "on":
         p = bracket(T, [(53891, .0505), (107785, .0915), (150000, .1116), (220000, .1216), (1e12, .1316)])
         p = max(0, p - 0.0505 * (12989 + cpp_credit + ei))
@@ -1248,9 +1260,10 @@ for city in ("東京", "大阪", "熊本"):
         hrs = JP_HRS_REG[city][occ] * 12 / 52   # 當地工時（2026-12-18 套用）
         for y, (shotei, bonus) in zip(YEARS, bands):
             L = (shotei * kimatte_ratio * 12 + bonus) * 1000 * JP_REG2[occ][city]
+            exm = dict(ex, m=shotei * kimatte_ratio * 1000 * JP_REG2[occ][city])   # 月薪（社保上限用）
             add(city, occ, y, L, hrs, 28.1 if occ in ("護理師", "照服員") else 27.4,
                 "jp_cons" if occ in ("電工", "水電工") else "jp_priv",   # 建設業雇用保險 0.6%
-                src, "待查證" if occ == "資料分析師" or (city, occ) == ("大阪", "水電工") else "已確認", extra=ex,
+                src, "待查證" if occ == "資料分析師" or (city, occ) == ("大阪", "水電工") else "已確認", extra=exm,
                 note="年資＝經驗年數帶；地區比＝都道府県第3表（年齡結構不同，僅供參考）"
                      + ("；職種沒有資料分析師，用その他の情報処理・通信技術者近似" if occ == "資料分析師" else "")
                      # 2026-12-23：大阪府配管従事者年收是全國 1.25 倍、工時 155 小時（全國 176），東京只有 0.98 倍，疑小樣本失真
@@ -1269,7 +1282,7 @@ for city in ("東京", "大阪", "熊本"):
         tsrc, tst = "暫用東京都教育職給料表2級同號給（熊本市給料表待查）", "待查證"
     for y, b in zip(YEARS, bases):
         m = b * 1.05 * (1 + reg_allow)
-        add(city, "教師", y, m * 12 + m * bonus, 55.1, 60, "jp_teacher", tsrc, tst, extra=ex,
+        add(city, "教師", y, m * 12 + m * bonus, 55.1, 60, "jp_teacher", tsrc, tst, extra=dict(ex, m=m),
             note="決策15：TALIS 2024 學期週55.1h × 約40學期週（假期不計），跟英澳臺一致")
 
 # ===== 3f. 荷蘭（D21：CBS 86355NED 2025 時薪 P25/P50/P75 × 全職年有給工時 ×（1+假期8%+年終））=====

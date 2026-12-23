@@ -5,18 +5,18 @@ const br=(t,tb)=>{let x=0,lo=0;for(const[hi,r]of tb){if(t>lo)x+=(min(t,hi)-lo)*r
 const out=(it,so,pe=0,he=0)=>({it,so,pe,he}),step=(L,tb,last,strict)=>{for(const[hi,r]of tb)if(strict?L<hi:L<=hi)return r;return last};
 const T={
 TW(L,rule,rent,e){let pe=0,so;
- if(rule=='tw_teacher'){so=(e.ins*e.rate*.35+e.m*.0517*.3)*12;pe=e.base*2*.15*.35*12}
- else so=(min(45800,L/13)*.125*.2+(L/13)*.0517*.3)*12;
+ if(rule=='tw_teacher'){so=(e.ins*e.rate*.35+min(e.m,313000)*.0517*.3)*12;pe=e.base*2*.15*.35*12}
+ else so=(min(45800,L/13)*.125*.2+min(L/13,313000)*.0517*.3)*12;
  const t=max(0,L-min(L,227000)-101000-136000-min(rent*12,180000)-pe);
- return out(t<=610000?t*.05:t<=1380000?t*.12-42700:t<=2770000?t*.2-153100:t*.3-430100,so,pe)},
+ return out(t<=610000?t*.05:t<=1380000?t*.12-42700:t<=2770000?t*.2-153100:t<=5190000?t*.3-430100:t*.4-949100,so,pe)},
 UK(L,rule){const pe=rule=='uk_nhs'?L*step(L,[[28854,.065],[35155,.083],[52778,.098],[67668,.107]],.125):rule=='uk_tps'?L*step(L,[[36199,.074],[48728,.089],[57777,.099],[76573,.105],[104414,.116]],.12,1):0;
  const a=L-pe,pa=max(0,12570-max(0,a-100000)/2),t=max(0,a-pa);
  return out(min(t,37700)*.2+max(min(t,125140)-37700,0)*.4+max(t-125140,0)*.45,.08*max(0,min(L,50270)-12570)+.02*max(0,L-50270),pe)},
 AU(L){return out(L<=18200?0:L<=45000?(L-18200)*.15:L<=135000?4020+(L-45000)*.3:L<=190000?31020+(L-135000)*.37:51370+(L-190000)*.45,.02*L)},
-JP(L,rule,rent,e){const c=e.city;let pe=0,sr;
- if(rule=='jp_teacher'){sr=.04724+.00115+.0915;pe=L*.0075}
- else sr={tokyo:.0985,osaka:.1013,kumamoto:.1008}[c]/2+.00115+.0915+(rule=='jp_cons'?.006:.005);
- const so=L*sr,si=so+pe,d=L<=19e5?69e4:L<=36e5?L*.3+8e4:L<=66e5?L*.2+44e4:L<=85e5?L*.1+11e5:195e4,ks=max(0,L-d);
+JP(L,rule,rent,e){const c=e.city,m=e.m??L/12,b=max(L-12*m,0),pb=12*min(m,65e4)+2*min(b/2,15e5),hb=12*min(m,139e4)+min(b,573e4);let pe=0,so; // 厚生年金、健保的標準報酬上限
+ if(rule=='jp_teacher'){so=(.04724+.00115)*hb+.0915*pb;pe=pb*.0075}
+ else so=({tokyo:.0985,osaka:.1013,kumamoto:.1008}[c]/2+.00115)*hb+.0915*pb+(rule=='jp_cons'?.006:.005)*L;
+ const si=so+pe,d=L<=19e5?69e4:L<=36e5?L*.3+8e4:L<=66e5?L*.2+44e4:L<=85e5?L*.1+11e5:195e4,ks=max(0,L-d);
  const ki=ks<=489e4?104e4:ks<=655e4?67e4:ks<=235e5?62e4:0,t=max(0,floor((ks-si-ki)/1000)*1000);
  let it=0;for(const[m,r,k]of[[195e4,.05,0],[33e5,.1,97500],[695e4,.2,427500],[9e6,.23,636000],[18e6,.33,1536000],[4e7,.4,2796000],[INF,.45,4796000]])if(t<=m){it=max(0,t*r-k);break}
  const rt=max(0,floor((ks-si-430000)/1000)*1000);
@@ -36,7 +36,7 @@ US(L,rule,rent,e){const c=e.city;let pe=0,ss=true;
  else if(c=='sf'){const t=max(0,L-pe-5900);st=max(0,br(t,[[11456,.01],[27157,.02],[42861,.04],[59498,.06],[75197,.08],[384109,.093],[460927,.103],[768213,.113],[INF,.123]])+max(0,t-1e6)*.01-158);if(rule=='us_private')x=L*.013}
  return out(fed+st,(ss?min(L,184500)*.062:0)+L*.0145+max(0,L-200000)*.009+x,pe,1672)},
 CA(L,rule,rent,e){const cpp=.0595*max(0,min(L,74600)-3500),c2=.04*max(0,min(L,85000)-74600),ei=.0163*min(L,68900),pe=rule=='ca_otpp'?.104*min(L,74600)+.12*max(0,L-74600):rule=='ca_bctpp'?.1117*L:0;
- const cr=cpp*4.95/5.95,t=L-pe-(cpp-cr)-c2,fed=max(0,br(t,[[58523,.14],[117045,.205],[181440,.26],[258482,.29],[INF,.33]])-.14*(16452+cr+ei+min(1501,L)));let p;
+ const cr=cpp*4.95/5.95,t=L-pe-(cpp-cr)-c2,fed=max(0,br(t,[[58523,.14],[117045,.205],[181440,.26],[258482,.29],[INF,.33]])-.14*(16452-1623*min(1,max(0,(t-181440)/77042))+cr+ei+min(1501,L)));let p;
  if(e.prov=='on'){p=max(0,br(t,[[53891,.0505],[107785,.0915],[150000,.1116],[220000,.1216],[INF,.1316]])-.0505*(12989+cr+ei));
   p+=.2*max(0,p-5818)+.36*max(0,p-7446)+(t<=20000?0:t<=36000?min(300,.06*(t-20000)):t<=48000?min(450,300+.06*(t-36000)):t<=72000?min(600,450+.25*(t-48000)):t<=200000?min(750,600+.25*(t-72000)):min(900,750+.25*(t-200000)))}
  else p=max(0,br(t,[[50363,.056],[100728,.077],[115648,.105],[140430,.1229],[190405,.147],[265545,.168],[INF,.205]])-.056*(13216+cr+ei));
@@ -52,6 +52,6 @@ KR(L){const npn=.0475*min(L/12,6.48e6)*12,hi=.03595*L,ltc=hi*.1314,ei=.009*L;
 NZ(L){let t=br(L,[[15600,.105],[53500,.175],[78100,.3],[180000,.33],[INF,.39]]);if(L>=24000&&L<=70000)t-=max(0,520-max(0,L-66000)*.13);return out(max(t,0),.0175*min(L,156641))},
 SG(L,rule,rent,e){const ow=min(e.m,8000)*12,aw=max(L-e.m*12,0),pe=.2*(ow+min(aw,max(0,102000-ow)));
  return out(br(max(L-1000-pe,0),[[20000,0],[30000,.02],[40000,.035],[80000,.07],[120000,.115],[160000,.15],[200000,.18],[240000,.19],[280000,.195],[320000,.2],[500000,.22],[1e6,.23],[INF,.24]]),0,pe)}};
-// 薪資跟該列的典型薪資不同時，按比例調整跟薪資連動的參數（臺灣教師的本薪與保險俸額、新加坡月薪）
+// 薪資跟該列的典型薪資不同時，按比例調整跟薪資連動的參數（臺灣教師的本薪與保險俸額，日本和新加坡的月薪；獎金占比維持不變）
 const scale=(e,k)=>{if(!e||k==1||!('m'in e))return e||{};const o={...e};for(const n of['m','ins','base'])if(n in o)o[n]*=k;return o};
 (typeof window=='undefined'?globalThis:window).taxOf=(cc,L,rule,rent,e,k=1)=>T[cc](L,rule,rent,scale(e,k))}

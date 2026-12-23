@@ -13,7 +13,8 @@ for r in sorted(M.ROWS, key=lambda r: (idx[r["city"]], M.OCCS.index(r["occ"]), r
     e = {KEY.get(k, k): v for k, v in r["extra"].items()}
     rows.append([r["city"], r["occ"], r["yrs"], r["rule"], e])
     if "--check" in sys.argv:
-        for k in (0.25, 0.5, 0.8, 1, 1.25, 1.7, 2.5, 4, 8):
+        # 倍數要大到超過各國最高稅率級距和保費上限（紐約州最高級距是 2,500 萬美元）
+        for k in (0.25, 0.5, 0.8, 1, 1.25, 1.7, 2.5, 3.2, 4, 6, 8, 12, 20, 40, 100, 1000):
             ex = {n: v * k if n in ("月薪", "保險俸額", "本薪", "m") else v for n, v in r["extra"].items()}
             L = r["gross"] * k
             t = M.TAX_FN[c["country"]](L, r["rule"], c["housing"], ex)
