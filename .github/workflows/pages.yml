@@ -7,13 +7,18 @@ on:
 permissions: {contents: read, pages: write, id-token: write}
 concurrency: {group: pages, cancel-in-progress: true}
 jobs:
-  deploy:
+  # 上傳和發布分成兩步：發布失敗時可以只重跑發布，不會多出同名的檔案
+  upload:
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
-    environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/upload-pages-artifact@v3
         with: {path: web}
+  deploy:
+    needs: upload
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
+    steps:
       - id: d
         uses: actions/deploy-pages@v4
