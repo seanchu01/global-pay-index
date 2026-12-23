@@ -1,6 +1,6 @@
 # 跨國薪資與工作地生活費指數
 
-[English](README.md)
+**[打開互動網頁](https://seanchu01.github.io/global-pay-index/#rank-zh)** · [English README](README.md)
 
 同一個職業、同樣的年資，在哪個城市存得下錢？這個專案以官方統計為主，比較 11 國 22 個城市、17 種職業，扣掉稅、強制扣款和當地生活費後，一年能存幾個月的生活費。
 

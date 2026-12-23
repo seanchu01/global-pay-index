@@ -1,6 +1,6 @@
 # Global pay and local living cost index
 
-[中文版 README](README.zh-TW.md)
+**[Open the interactive page](https://seanchu01.github.io/global-pay-index/)** · [中文版 README](README.zh-TW.md)
 
 For the same job and the same experience, which city lets you save? This project uses mostly official statistics to compare 17 jobs in 22 cities across 11 countries. It takes gross pay, subtracts tax, mandatory deductions and local living costs, and shows how many months of living costs a person could save in a year.
 
