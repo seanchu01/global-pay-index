@@ -6,7 +6,9 @@ For the same job, which city lets you save? This project uses mostly official st
 
 ![Ranking view](docs/screenshot-en.png)
 
-## How the score works
+## How months and scores work
+
+The page ranks cities by months: the surplus m below, which is how many extra months of local living costs a year of work saves. The score puts the same months on a scale from −10 to 10. It gives the same order, and appears only in the city details and in the model files.
 
 - **0**: income just covers a year of living costs in the city where you work. Below zero, it falls short.
 - **5**: you save 12 months of local living costs a year. Income is about twice the cost of living.
@@ -17,13 +19,13 @@ surplus m = 12 × (after-tax pay × 1,800 ÷ hours worked − living cost) ÷ li
 score     = 10m ÷ (|m| + 12)
 ```
 
-Living costs cover rent, food, transport, utilities, communications and out-of-pocket medical spending. The main score assumes a single person renting one room in a shared home, with rents mostly from reports published by private platforms. Three other versions assume a one-bedroom flat, use a household average, and count forced pension contributions as income.
+Living costs cover rent, food, transport, utilities, communications and out-of-pocket medical spending. The main score assumes a single person renting one room in a shared home, with rents mostly from reports published by private platforms. Three other versions assume a one-bedroom flat, use a household average per person, and count forced pension contributions as income.
 
 ## Where the pay figures come from
 
 The default is median pay for everyone in the job: half earn more and half earn less. It is the closest thing to a common yardstick across countries, so the ranking is based on it.
 
-Medians for Japan are converted from means using a national ratio for each job. Taiwan does not publish medians for these jobs, South Korea’s official medians only cover firms with 100 or more staff and are not used, and New Zealand only has pay ranges from a careers website, so Taipei, Seoul and Auckland are marked “Estimate”. Select one of them to see the likely range of its score. The UK uses annual earnings of full-time staff. Low-paid jobs such as care workers and preschool teachers may come out too low, possibly because some full-timers work fewer hours than the average for the job, which is not confirmed.
+Medians for Japan are converted from means using a national ratio for each job. Taiwan does not publish medians for these jobs, South Korea’s official medians only cover firms with 100 or more staff and are not used, and New Zealand only has pay ranges from a careers website, so Taipei, Seoul and Auckland are marked “Estimate”. Select one of them to see the likely range. The UK uses annual earnings of full-time staff. Low-paid jobs such as care workers and preschool teachers may come out too low, possibly because some full-timers work fewer hours than the average for the job, which is not confirmed.
 
 ### By experience, as a rough guide
 
@@ -39,7 +41,7 @@ Use the figures for comparison and discussion, not as tax, immigration or career
 
 ## Use it
 
-Open `web/index.html` in a browser. Nothing to install. Pay and rent that you type stay in your browser. The page opens in English, with a switch to Chinese in the top corner.
+Open `web/index.html` in a browser. Nothing to install. Pay and rent that you type stay in your browser. The page opens in English, with a switch to Chinese in the top corner. **Copy link** shares the job, city and other settings on screen, but not the pay and rent you typed.
 
 To change the data you need Python 3 and Node.js 20 or later:
 
