@@ -76,8 +76,8 @@ src:{
 奧克蘭:'Stats NZ HES 2022/23 for Auckland, adjusted by CPI to 2026 Q3 (eating-out share and energy are national); rent: MBIE bonds Apr–Sep 2026, one-bedroom flat, geometric mean of $489 a week; medical: same survey, adjusted by CPI',
 新加坡:'Department of Statistics HES 2023, adjusted by CPI to Oct 2026; rent: URA 2026 Q3 private leases, median S$5.53 per square foot × 50 m²; medical: same survey, adjusted by CPI'},
 page:{
-title:'Global pay and living cost index',h1a:' ',h1b:' of experience:',h1c:'which city lets you save?',ym:'median for all staff',y0:'entry level',y3:'3 years',y5:'5 years',y10:'10 years',
-ver:'Assume I am',vs:'single, renting a one-bedroom',vr:'single, renting one room',vp:'renting one room, counting forced pension as income',back:'Back to the city list',swipe:'Swipe sideways to see more cities.',home:'I live in',
+title:'Global pay and living cost index',h1a:' ',h1b:' of experience',h1c:'Which city lets you save?',ym:'median for all staff',y0:'entry level',y3:'3 years',y5:'5 years',y10:'10 years',
+ver:'Assume I am',lead:'After tax, rent and living costs, how many months of living costs can this job save you in a year? Change “I live in” to any of the 22 cities to compare from where you are.',vs:'single, renting a one-bedroom',vr:'single, renting one room',vp:'renting one room, counting forced pension as income',back:'Back to the city list',swipe:'Swipe sideways to see more cities.',home:'I live in',
 whynote:'Higher means more income, further right means a more expensive city. The closer to the top left, the more months you save, so a high-paying city does not always come out ahead. Select a dot to see that city. Income is adjusted to a 1,800-hour working year. Amounts are in thousands of New Taiwan dollars.',
 payl:'My gross pay a year, bonuses included',spreadl:'Adjust pay in other cities by the same ratio',
 rentl:'My rent a month',bulk:'Fill in several cities at once',
