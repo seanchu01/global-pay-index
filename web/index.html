@@ -136,8 +136,8 @@ const D=INDEX_DATA,C=D.cities,$=i=>document.getElementById(i),ix=n=>C.findIndex(
 const E=INDEX_EN;let en=false;const L=(z,e)=>en?e:z,cn=c=>en?E.city[C[c].name]||C[c].name:C[c].name,on=o=>en?E.occ[D.occ[o]]||D.occ[o]:D.occ[o],bt=t=>en?E.bias[t]||t:t,sep=()=>L('：',': '),fin=()=>L('。','.');
 const NAMES={TW:'臺灣',UK:'英國',AU:'澳洲',JP:'日本',NL:'荷蘭',US:'美國',CA:'加拿大',DE:'德國',KR:'韓國',NZ:'紐西蘭',SG:'新加坡'};
 const AP='近似值';
-// 比較表可換的貨幣：匯率取自計算模型（1 單位當地幣＝多少新臺幣）
-const FXSRC={JPY:['臺灣銀行 2026-12-15 即期中價','Bank of Taiwan spot mid rate, 15 Dec 2026'],CAD:['臺灣銀行 2026-12-15 即期中價','Bank of Taiwan spot mid rate, 15 Dec 2026'],SGD:['臺灣銀行 2026-12-22 即期中價','Bank of Taiwan spot mid rate, 22 Dec 2026'],KRW:['歐洲央行 2026-12-17 到 21 平均，經歐元換算','ECB average for 17–21 Dec 2026, converted through the euro'],USD:['台北外匯市場 2026-12-11 收盤','Taipei Forex close, 11 Dec 2026'],EUR:['市場報價 2026-12-14','market quote, 14 Dec 2026'],NZD:['臺灣銀行即期中價，日期沒有紀錄','Bank of Taiwan spot mid rate, date not recorded'],GBP:['來源和日期沒有紀錄','source and date not recorded'],AUD:['來源和日期沒有紀錄','source and date not recorded']};
+// 比較表可換的貨幣：匯率取自計算模型（1 單位當地幣＝多少新臺幣），來源見 docs 14.24
+const BOT='https://rate.bot.com.tw/xrt?Lang=zh-TW';
 const CUR={TWD:'新臺幣',GBP:'英鎊',EUR:'歐元',USD:'美元',CAD:'加幣',AUD:'澳幣',NZD:'紐幣',JPY:'日圓',KRW:'韓元',SGD:'新加坡幣'},FX=Object.fromEntries(C.map(c=>[c.cur,c.fx])),cu=k=>L(CUR[k]||k,E.cur[k]||k);
 // 年資 −1 是全體員工中位數（主比較），0 是新鮮人；有些城市或職業沒有這組資料，畫面要寫明，不能當成 0 分
 const S={occ:D.occ.indexOf('會計'),yr:-1,ver:'r',view:'rank',lang:'en',home:ix('臺北'),sel:-1,cur:'TWD',curSet:false,auto:true,pay:0,spread:true,offers:{},rents:{}};
@@ -165,7 +165,7 @@ const biasOf=(c,o=S.occ)=>{const b0=rentBias(c),b=(entry()||med())&&/年資|常�
 // 薪資口徑：全體員工中位數和新鮮人逐筆標在數據裡（row[10]）；3、5、10 年看國家，用薪級表的職業另列在 city.scale
 const row=(c,o=S.occ)=>idx.get(c+'|'+o+'|'+S.yr),kd=(c,o)=>D.kind?.[row(c,o)?.[10]]||'';
 // 薪資是估計值時，用年薪的上下限（row[11]、row[12]）回傳分數範圍；自填年薪後不適用
-const est=(c,o=S.occ)=>{const r=row(c,o);if(!med()||kd(c,o)!='估計'||mine(c,o))return null;const k=o==S.occ&&S.spread?ratio():1;const g=[r[3],r[11],r[12]];return[Math.min(...g),Math.max(...g)].map(v=>scoreOf(C[c],r,S.ver,v*k,rentOf(c)).m)};
+const est=(c,o=S.occ)=>{const r=row(c,o);if(!med()||kd(c,o)!='估計'||mine(c,o))return null;const k=o==S.occ&&S.spread?ratio():1;return[r[11],r[12]].map(v=>scoreOf(C[c],r,S.ver,v*k,rentOf(c)).m)};
 const estT=(c,o)=>{const e=est(c,o);return e?L(`薪資是估計，大約在 ${sg(e[0])} 到 ${sg(e[1])} 個月之間`,`Pay is an estimate, so the figure is likely between ${sg(e[0])} and ${sg(e[1])} months`):''};
 // 估計範圍對應的名次：只把這個城市換成上下限，其他城市不變
 const span=(c,Q)=>{const e=est(c);if(!e)return null;const n=v=>1+Q.filter(r=>r.c!=c&&r.m>v).length;return[n(e[1]),n(e[0])]};
@@ -208,7 +208,7 @@ function drawAll(){const T=D.occ.map((n,o)=>({n,o,r:C.map((_,c)=>calc(c,o))})),a
  $('mx').innerHTML=`<thead><tr><th></th>${cs.map(c=>`<th>${cn(c)}</th>`).join('')}</tr></thead><tbody>`+T.map(t=>`<tr><th>${on(t.o)}</th>${cs.map(c=>{const r=t.r[c];return`<td>${r?`<button class="cell${c==S.sel&&t.o==S.occ?' sel':''}" data-c="${c}" data-o="${t.o}" aria-label="${cn(c)} ${on(t.o)} ${sg(r.m)}${L(' 個月',' months')}" style="${col(r.s)}">${sg(r.m)}</button>`:`<span class="mut">${L('無','n/a')}</span>`}</td>`}).join('')}</tr>`).join('')+'</tbody>'}
 // 比較表用到的匯率；兩個城市都用所選貨幣時不顯示
 function rate(){const k=[...new Set([C[S.home].cur,C[S.sel].cur])].filter(k=>k!=S.cur);
- return k.length?`<p class="mut">${L('匯率：','Exchange rate: ')}${k.map(k=>{const v=FX[k]/FX[S.cur],u=v<.1?1000:1;return`${int(u)} ${k} = ${(v*u).toLocaleString('en-US',{maximumSignificantDigits:4})} ${S.cur}`}).join(L('，','; '))}${fin()}${L('對新臺幣的匯率來源：',' Sources, against the Taiwan dollar: ')}${[...new Set([...k,S.cur])].filter(k=>FXSRC[k]).map(k=>k+L('（',' ')+L(...FXSRC[k])+L('）','')).join(L('；','; '))}${fin()}${L('換貨幣不影響排名。',' Changing the currency does not affect the ranking.')}</p>`:''}
+ return k.length?`<p class="mut">${L('匯率：','Exchange rate: ')}${k.map(k=>{const v=FX[k]/FX[S.cur],u=v<.1?1000:1;return`${int(u)} ${k} = ${(v*u).toLocaleString('en-US',{maximumSignificantDigits:4})} ${S.cur}`}).join(L('，','; '))}${fin()}${L('匯率用<a href="'+BOT+'" target="_blank" rel="noopener">臺灣銀行</a> 2026-12-24 的即期中價。',' Rates are <a href="'+BOT+'" target="_blank" rel="noopener">Bank of Taiwan</a> spot mid rates on 24 December 2026.')}${[...k,S.cur].includes('KRW')?L('韓元沒有即期價，改用歐洲央行 2026-12-23 的參考匯率，經歐元換算。',' It has no spot rate for the won, so that one is converted through the euro at the European Central Bank reference rate of 23 December 2026.'):''}${L('換貨幣不影響排名。',' Changing the currency does not affect the ranking.')}</p>`:''}
 // 沒有新鮮人資料的原因：先看國家，再看職業
 const NOFRESH={AU:'澳洲的官方薪資只有全部年資合計的中位數。',SG:'新加坡最年輕的年齡組已用在 3 年資。',NL:'荷蘭公布的最低一級薪資已用在 3 年資。',DE:'德國未滿 25 歲的薪資只有全國數字，沒有各城市的。',TW:'臺灣的初任薪資按科系統計，這個職業沒有合適的科系。',scale:'教師用薪級表，還沒查到起薪級。',high:'算出來的新鮮人薪資比 3 年資還高，表示兩種統計對不起來，所以不列。'};
 const noFresh=c=>{const n=D.occ[S.occ],q=C[c].cc,k=['AU','SG','NL','DE'].includes(q)?q:n=='教師'?'scale':q=='UK'||q=='TW'&&['照服員','行政助理'].includes(n)?'high':q;return L(NOFRESH[k]||'找不到這個職業的新鮮人薪資。',E.noFresh[k]||'No entry-level pay was found for this job.')};

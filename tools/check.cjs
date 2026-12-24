@@ -24,4 +24,5 @@ if(!E.bias['薪資用平均數，通常比其他國家大多採用的中位數�
 if(D.cities.some(c=>c.low)&&!E.bias['英國用全職員工的年薪統計，低薪職業的薪資可能偏低，推測是部分全職員工的工時比較少，尚未證實'])miss.push('低薪職業的說明');
 for(const k of D.kind||[])if(!E.kind[k])miss.push(k);
 for(const o of D.occ)if(!E.occ[o])miss.push(o);
+ok('估計薪資都在自己的上下限之內',D.rows.every(r=>r[11]==null||r[11]<=r[3]&&r[3]<=r[12]));
 ok('英文翻譯齊全',!miss.length,miss.join('、'));process.exit(bad?1:0);
