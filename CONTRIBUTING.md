@@ -12,7 +12,7 @@ English speakers: open an issue with one of the forms and we can take it from th
 
 ## 新增一種職業
 
-在 `model/model.py` 的 `OCCS` 加上職業名稱，再為每個城市用 `add(...)` 加 3、5、10 年資三列。接著在 `web/i18n-en.js` 的 `occ` 補英文名稱。
+在 `model/model.py` 的 `OCCS` 加上職業名稱，再為每個城市用 `add(...)` 加 3、5、10 年資三列。網頁預設比較「全體員工中位數」：第 3n 節會把 5 年資那一列當成官方中位數照抄，如果你的 5 年資不是全體員工的中位數，請在那一節改用 `add_all(...)` 另外填，並選對口徑（官方中位數、換算中位數、估計、薪級表）。接著在 `web/i18n-en.js` 的 `occ` 補英文名稱。
 
 ## 新增一個城市
 

@@ -8,7 +8,7 @@ import model as M
 KEY = {"月薪": "m", "保險俸額": "ins", "公保費率": "rate", "本薪": "base"}
 idx = {c: i for i, c in enumerate(M.CITY_ORDER)}
 rows, checks = [], []
-for r in sorted(M.ROWS, key=lambda r: (idx[r["city"]], M.OCCS.index(r["occ"]), r["yrs"])):
+for r in sorted(M.ROWS, key=lambda r: (idx[r["city"]], M.OCCS.index(r["occ"]), -1 if r["yrs"] == "全體" else r["yrs"])):
     c = M.CITIES[r["city"]]
     e = {KEY.get(k, k): v for k, v in r["extra"].items()}
     rows.append([r["city"], r["occ"], r["yrs"], r["rule"], e])

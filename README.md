@@ -2,7 +2,7 @@
 
 **[Open the interactive page](https://seanchu01.github.io/global-pay-index/)** · [中文版 README](README.zh-TW.md)
 
-For the same job and the same experience, which city lets you save? This project uses mostly official statistics to compare 17 jobs in 22 cities across 11 countries. It takes gross pay, subtracts tax, mandatory deductions and local living costs, and shows how many months of living costs a person could save in a year.
+For the same job, which city lets you save? This project uses mostly official statistics to compare 17 jobs in 22 cities across 11 countries. It takes gross pay, subtracts tax, mandatory deductions and local living costs, and shows how many months of living costs a person could save in a year.
 
 ![Ranking view](docs/screenshot-en.png)
 
@@ -19,9 +19,15 @@ score     = 10m ÷ (|m| + 12)
 
 Living costs cover rent, food, transport, utilities, communications and out-of-pocket medical spending. The main score assumes a single person renting one room in a shared home, with rents mostly from reports published by private platforms. Three other versions assume a one-bedroom flat, use a household average, and count forced pension contributions as income.
 
-## What the years mean
+## Where the pay figures come from
 
-Most official pay data is not split by experience, so the years are mostly estimates. In the UK and the Netherlands, for example, “5 years” means median pay for the job, not people with exactly five years behind them. UK, Netherlands, US and Germany: 3, 5 and 10 years stand for the 25th, 50th and 75th percentiles of pay in the same job. Canada uses the median and the midpoints of the ranges around it, New Zealand uses pay ranges from a careers website (5 years is the midpoint of the common range), and Taiwan and Singapore use age groups. All of these are approximations. Australia’s medians cover all experience levels together, so all three levels are the same. Only Japan and South Korea group pay by years worked. Teachers, and nurses in some cities, use a pay scale where one is available. Medians for Japan are converted from means using a national ratio for each job. No official medians by job were found for South Korea and Taiwan, so most of their figures are means, which usually run higher.
+The default is median pay for everyone in the job: half earn more and half earn less. It is the closest thing to a common yardstick across countries, so the ranking is based on it.
+
+Medians for Japan are converted from means using a national ratio for each job. Taiwan does not publish medians for these jobs, South Korea’s official medians only cover firms with 100 or more staff and are not used, and New Zealand only has pay ranges from a careers website, so Taipei, Seoul and Auckland are marked “Estimate”. Select one of them to see the likely range of its score. The UK uses annual earnings of full-time staff. Low-paid jobs such as care workers and preschool teachers may come out too low, possibly because some full-timers work fewer hours than the average for the job, which is not confirmed.
+
+### By experience, as a rough guide
+
+Countries work out experience in different ways, so the rankings are not directly comparable. Japan and South Korea group pay by actual years of experience. The US, UK, Germany, Canada and the Netherlands use pay levels instead: 3 years means lower-paid people in the job, 10 years higher-paid, and 5 years is the median, so it is almost the same as the median for all staff. In Australia most jobs have no split by experience, so every choice gives the same figure. Taiwan and Singapore use age groups, and New Zealand uses pay ranges from a careers website. Teachers, and nurses in some cities, use a pay scale where one is available. Most figures by experience for South Korea and Taiwan are means, which usually run higher than medians.
 
 Entry-level pay comes from a different kind of source in each country, so comparisons are rough, and all of it is still to be verified. Japan uses pay with no experience, and South Korea mean pay with less than a year of experience. Taiwan uses starting pay by field of study, scaled up by industry to include bonuses; its figures for 3 years and up are means, so the gap looks wider than elsewhere. The UK, US and Canada use the 10th percentile of pay for the job, and New Zealand the bottom of the range on a careers website. These two are approximations, not actual starting pay. Five UK figures fell below the legal minimum wage and use the minimum instead, and UK nurses use the first step of the pay scale. Australia, the Netherlands, Germany and Singapore have no suitable data, nor do a few jobs elsewhere. They are left blank, not scored as 0.
 
